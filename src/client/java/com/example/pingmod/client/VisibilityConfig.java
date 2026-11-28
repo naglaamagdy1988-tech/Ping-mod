@@ -55,8 +55,16 @@ public final class VisibilityConfig {
     }
 
     public static void setEnabled(boolean value) {
+        if (enabled == value) {
+            return;
+        }
+
         enabled = value;
         CoveredBlockCache.clear();
+        Minecraft client = Minecraft.getInstance();
+        if (client.level != null) {
+            client.levelExtractor.allChanged();
+        }
         save();
     }
 

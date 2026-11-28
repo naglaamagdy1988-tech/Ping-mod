@@ -1,5 +1,7 @@
 package com.example.pingmod.client;
 
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -11,8 +13,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class MobOcclusionCheck {
-    private static final double[] SAMPLE_POINTS = {0.2, 0.5, 0.8};
-    private static final int MAX_TRANSPARENT_BLOCKS = 32;
+    private static final double[] EDGE_SAMPLE_POINTS = {0.15, 0.85};
+    private static final Map<Integer, CachedResult> OCCLUSION_CACHE = new HashMap<>();
+    private static Level cachedLevel;
+    private static long cachedGameTime = Long.MIN_VALUE;
 
     private MobOcclusionCheck() {
     }
@@ -27,7 +31,25 @@ public final class MobOcclusionCheck {
             return false;
         }
 
-        Vec3 camera = client.player.getEyePosition();
+        Level level = client.level;
+        long gameTime = level.getGameTime();
+        if (cachedLevel != level || cachedGameTime != gameTime) {
+            OCCLUSION_CACHE.clear();
+            cachedLevel = level;
+            cachedGameTime = gameTime;
+        }
+
+        CachedResult cached = OCCLUSION_CACHE.get(entity.getId());
+        if (cached != null && cached.entity == entity) {
+            return cached.fullyOccluded;
+        }
+
+        boolean fullyOccluded = checkFullyOccluded(mob, level, client.player.getEyePosition());
+        OCCLUSION_CACHE.put(entity.getId(), new CachedResult(entity, fullyOccluded));
+        return fullyOccluded;
+    }
+
+    private static boolean checkFullyOccluded(Mob mob, Level level, Vec3 camera) {
         AABB bounds = mob.getBoundingBox();
         if (bounds.contains(camera)) {
             return false;
@@ -45,30 +67,42 @@ public final class MobOcclusionCheck {
 
         if (absX >= absY && absX >= absZ) {
             double x = dx < 0 ? bounds.minX + 0.001 : bounds.maxX - 0.001;
-            for (double ySample : SAMPLE_POINTS) {
-                for (double zSample : SAMPLE_POINTS) {
+            if (!isRayBlocked(level, mob, camera,
+                new Vec3(x, (bounds.minY + bounds.maxY) * 0.5, (bounds.minZ + bounds.maxZ) * 0.5))) {
+                return false;
+            }
+            for (double ySample : EDGE_SAMPLE_POINTS) {
+                for (double zSample : EDGE_SAMPLE_POINTS) {
                     Vec3 target = new Vec3(x, lerp(bounds.minY, bounds.maxY, ySample), lerp(bounds.minZ, bounds.maxZ, zSample));
-                    if (!isRayBlocked(client.level, mob, camera, target)) {
+                    if (!isRayBlocked(level, mob, camera, target)) {
                         return false;
                     }
                 }
             }
         } else if (absY >= absZ) {
             double y = dy < 0 ? bounds.minY + 0.001 : bounds.maxY - 0.001;
-            for (double xSample : SAMPLE_POINTS) {
-                for (double zSample : SAMPLE_POINTS) {
+            if (!isRayBlocked(level, mob, camera,
+                new Vec3((bounds.minX + bounds.maxX) * 0.5, y, (bounds.minZ + bounds.maxZ) * 0.5))) {
+                return false;
+            }
+            for (double xSample : EDGE_SAMPLE_POINTS) {
+                for (double zSample : EDGE_SAMPLE_POINTS) {
                     Vec3 target = new Vec3(lerp(bounds.minX, bounds.maxX, xSample), y, lerp(bounds.minZ, bounds.maxZ, zSample));
-                    if (!isRayBlocked(client.level, mob, camera, target)) {
+                    if (!isRayBlocked(level, mob, camera, target)) {
                         return false;
                     }
                 }
             }
         } else {
             double z = dz < 0 ? bounds.minZ + 0.001 : bounds.maxZ - 0.001;
-            for (double xSample : SAMPLE_POINTS) {
-                for (double ySample : SAMPLE_POINTS) {
+            if (!isRayBlocked(level, mob, camera,
+                new Vec3((bounds.minX + bounds.maxX) * 0.5, (bounds.minY + bounds.maxY) * 0.5, z))) {
+                return false;
+            }
+            for (double xSample : EDGE_SAMPLE_POINTS) {
+                for (double ySample : EDGE_SAMPLE_POINTS) {
                     Vec3 target = new Vec3(lerp(bounds.minX, bounds.maxX, xSample), lerp(bounds.minY, bounds.maxY, ySample), z);
-                    if (!isRayBlocked(client.level, mob, camera, target)) {
+                    if (!isRayBlocked(level, mob, camera, target)) {
                         return false;
                     }
                 }
@@ -79,35 +113,27 @@ public final class MobOcclusionCheck {
     }
 
     private static boolean isRayBlocked(Level level, Entity context, Vec3 start, Vec3 end) {
-        Vec3 currentStart = start;
-        for (int i = 0; i < MAX_TRANSPARENT_BLOCKS; i++) {
-            BlockHitResult hit = level.clip(new ClipContext(
-                currentStart,
-                end,
-                ClipContext.Block.VISUAL,
-                ClipContext.Fluid.NONE,
-                context
-            ));
-            if (hit.getType() == HitResult.Type.MISS) {
-                return false;
-            }
-
-            if (level.getBlockState(hit.getBlockPos()).isSolidRender()) {
-                return true;
-            }
-
-            Vec3 direction = end.subtract(currentStart);
-            if (direction.lengthSqr() < 1.0E-6) {
-                return false;
-            }
-            currentStart = hit.getLocation().add(direction.normalize().scale(0.01));
-        }
-
-        // Fail open if many transparent shapes are encountered, keeping entities visible.
-        return false;
+        BlockHitResult hit = level.clip(new ClipContext(
+            start,
+            end,
+            ClipContext.Block.VISUAL,
+            ClipContext.Fluid.NONE,
+            context
+        ));
+        return hit.getType() != HitResult.Type.MISS && level.getBlockState(hit.getBlockPos()).isSolidRender();
     }
 
     private static double lerp(double min, double max, double amount) {
         return min + (max - min) * amount;
+    }
+
+    private static final class CachedResult {
+        private final Entity entity;
+        private final boolean fullyOccluded;
+
+        private CachedResult(Entity entity, boolean fullyOccluded) {
+            this.entity = entity;
+            this.fullyOccluded = fullyOccluded;
+        }
     }
 }

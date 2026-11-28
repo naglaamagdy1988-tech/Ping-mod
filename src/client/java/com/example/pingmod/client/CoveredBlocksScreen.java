@@ -41,7 +41,7 @@ public final class CoveredBlocksScreen extends Screen {
         ).active = false;
 
         this.addRenderableWidget(
-            Button.builder(Component.translatable("gui.done"), button -> Minecraft.getInstance().setScreen(this.parent))
+            Button.builder(Component.translatable("gui.done"), button -> Minecraft.getInstance().gui.setScreen(this.parent))
                 .bounds(centerX - 100, centerY + 40, 200, 20)
                 .build()
         );

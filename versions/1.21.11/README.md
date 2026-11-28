@@ -1,4 +1,4 @@
-# Ping Mod for Minecraft 1.21.11
+# Ping Mod 1.1.0 for Minecraft 1.21.11
 
 This is the Fabric build for Minecraft 1.21.11. It hides blocks directly below full, solid blocks while rendering chunks. Transparent blocks do not cover blocks, and spectator mode always shows them.
 

@@ -3,7 +3,7 @@ package com.example.pingmod.client;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class PingModSodiumConfig implements ConfigEntryPoint {
     @Override
@@ -12,7 +12,7 @@ public final class PingModSodiumConfig implements ConfigEntryPoint {
             .addPage(builder.createOptionPage()
                 .setName(Component.translatable("options.pingmod.sodiumPage"))
                 .addOptionGroup(builder.createOptionGroup()
-                    .addOption(builder.createBooleanOption(ResourceLocation.fromNamespaceAndPath("pingmod", "hide_covered_blocks"))
+                    .addOption(builder.createBooleanOption(Identifier.fromNamespaceAndPath("pingmod", "hide_covered_blocks"))
                         .setName(Component.translatable("options.pingmod.hideCoveredBlocks"))
                         .setTooltip(Component.translatable("options.pingmod.hideCoveredBlocks.tooltip"))
                         .setDefaultValue(true)

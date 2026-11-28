@@ -3,7 +3,7 @@
   "id": "pingmod",
   "version": "${version}",
   "name": "Ping Mod",
-  "description": "A Fabric client mod starter for Minecraft 26.3.",
+  "description": "Hides blocks directly beneath full solid blocks, with spectator visibility.",
   "authors": ["naglaamagdy1988-tech"],
   "license": "CC0-1.0",
   "environment": "*",
@@ -11,6 +11,12 @@
     "main": ["com.example.pingmod.PingMod"],
     "client": ["com.example.pingmod.PingModClient"]
   },
+  "mixins": [
+    {
+      "config": "pingmod.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",

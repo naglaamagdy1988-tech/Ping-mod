@@ -4,12 +4,7 @@ import com.example.pingmod.client.CoveredBlockCache;
 import com.example.pingmod.client.VisibilityConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 
 public class PingModClient implements ClientModInitializer {
     private Object previousLevel;
@@ -48,27 +43,6 @@ public class PingModClient implements ClientModInitializer {
             previousSpectator = spectator;
         });
 
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (!(screen instanceof VideoSettingsScreen)) {
-                return;
-            }
-
-            Button toggle = Button.builder(toggleLabel(), button -> {
-                VisibilityConfig.setEnabled(!VisibilityConfig.isEnabled());
-                button.setMessage(toggleLabel());
-                CoveredBlockCache.clear();
-                if (client.level != null) {
-                    client.levelExtractor.allChanged();
-                }
-            }).bounds(scaledWidth / 2 - 100, scaledHeight - 48, 200, 20).build();
-
-            Screens.getWidgets(screen).add(toggle);
-        });
-
         PingMod.LOGGER.info("Ping Mod client initialized");
-    }
-
-    private static Component toggleLabel() {
-        return Component.literal("Hide covered blocks: " + (VisibilityConfig.isEnabled() ? "ON" : "OFF"));
     }
 }

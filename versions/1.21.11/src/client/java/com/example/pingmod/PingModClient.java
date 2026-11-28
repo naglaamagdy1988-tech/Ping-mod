@@ -57,7 +57,7 @@ public final class PingModClient implements ClientModInitializer {
             quitButton.setWidth(68);
             quitButton.setX(centerX + 32);
 
-            Screens.getWidgets(screen).add(
+            Screens.getButtons(screen).add(
                 Button.builder(Component.translatable("options.pingmod.titleScreenButton"),
                     button -> client.setScreen(new CoveredBlocksScreen(screen)))
                     .bounds(centerX - 27, buttonY, 56, optionsButton.getHeight())

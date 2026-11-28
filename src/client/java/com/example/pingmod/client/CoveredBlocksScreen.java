@@ -1,7 +1,7 @@
 package com.example.pingmod.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -38,7 +38,7 @@ public final class CoveredBlocksScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int centerX = this.width / 2;
         int left = centerX - panelWidth() / 2;
         int top = panelTop();
@@ -48,9 +48,9 @@ public final class CoveredBlocksScreen extends Screen {
         graphics.fill(left + 2, top + 2, left + panelWidth() - 2, bottom - 2, 0xE01B1F28);
         graphics.fill(left + 2, top + 2, left + panelWidth() - 2, top + 5, 0xFF72DDB8);
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(this.font,
+        graphics.centeredText(this.font,
             Component.translatable("options.pingmod.renderingDescription"),
             centerX, top + 19, 0xFFFFFFFF);
         graphics.drawCenteredString(this.font,

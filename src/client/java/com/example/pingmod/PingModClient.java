@@ -5,6 +5,7 @@ import com.example.pingmod.client.VisibilityConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -57,7 +58,7 @@ public class PingModClient implements ClientModInitializer {
             quitButton.setWidth(68);
             quitButton.setX(centerX + 32);
 
-            screen.addRenderableWidget(
+            Screens.getWidgets(screen).add(
                 Button.builder(Component.translatable("options.pingmod.titleScreenButton"),
                     button -> client.gui.setScreen(new CoveredBlocksScreen(screen)))
                     .bounds(centerX - 27, buttonY, 56, optionsButton.getHeight())

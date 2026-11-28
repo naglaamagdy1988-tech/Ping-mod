@@ -25,6 +25,10 @@ public final class CoveredBlockCheck {
 
     public static BlockState getCompileBlockState(RenderSectionRegion region, BlockPos pos) {
         CompileCache cache = COMPILE_CACHE.get();
+        if (cache.active) {
+            cache.currentPos.set(pos.getX(), pos.getY(), pos.getZ());
+            cache.hasCurrentPos = true;
+        }
         if (cache.active && cache.region == region && cache.contains(pos)) {
             int index = cache.index(pos);
             if (cache.generations[index] == cache.generation) {
@@ -36,6 +40,11 @@ public final class CoveredBlockCheck {
         }
 
         return region.getBlockState(pos);
+    }
+
+    public static boolean isCurrentBlockCovered() {
+        CompileCache cache = COMPILE_CACHE.get();
+        return cache.active && cache.hasCurrentPos && cache.region != null && isCovered(cache.region, cache.currentPos);
     }
 
     public static boolean isCovered(BlockAndTintGetter level, BlockPos pos) {
@@ -62,10 +71,13 @@ public final class CoveredBlockCheck {
         private int minZ;
         private int generation;
         private boolean active;
+        private final BlockPos.MutableBlockPos currentPos = new BlockPos.MutableBlockPos();
+        private boolean hasCurrentPos;
 
         private void begin(RenderSectionRegion region, SectionPos sectionPos, boolean enabled) {
             this.region = region;
             this.active = enabled;
+            this.hasCurrentPos = false;
             if (!enabled) {
                 return;
             }
@@ -82,6 +94,7 @@ public final class CoveredBlockCheck {
 
         private void end() {
             this.active = false;
+            this.hasCurrentPos = false;
             this.region = null;
         }
 

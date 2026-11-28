@@ -4,8 +4,10 @@
   "options.pingmod.sodiumPage": "Ping Mod",
   "options.pingmod.titleScreenButton": "HCB",
   "options.pingmod.menuTitle": "Ping Mod Settings",
-  "options.pingmod.renderingDescription": "Covered-block rendering",
-  "options.pingmod.spectatorDescription": "Spectator mode always shows covered blocks",
+  "options.pingmod.renderingDescription": "WORLD RENDERING",
+  "options.pingmod.menuDescription1": "Fully enclosed blocks are hidden.",
+  "options.pingmod.menuDescription2": "Blocks with open sides stay visible.",
+  "options.pingmod.spectatorDescription": "Spectator mode always shows every block.",
   "options.pingmod.hideCoveredBlocks.on": "Hide covered blocks: ON",
   "options.pingmod.hideCoveredBlocks.off": "Hide covered blocks: OFF"
 }

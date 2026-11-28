@@ -1,6 +1,6 @@
 {
   "options.pingmod.hideCoveredBlocks": "Hide covered blocks",
-  "options.pingmod.hideCoveredBlocks.tooltip": "Skip rendering blocks directly beneath a full solid block.",
+  "options.pingmod.hideCoveredBlocks.tooltip": "Skip fully enclosed blocks; blocks with an exposed side stay visible.",
   "options.pingmod.sodiumPage": "Ping Mod",
   "options.pingmod.titleScreenButton": "HCB",
   "options.pingmod.menuTitle": "Ping Mod Settings",

@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class VisibilityConfig {
     private static final String ENABLED_KEY = "hide-covered-blocks";
-    private static final ThreadLocal<BlockPos.MutableBlockPos> ABOVE_POS =
+    private static final ThreadLocal<BlockPos.MutableBlockPos> NEIGHBOR_POS =
         ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
     private static final ThreadLocal<CompileCache> COMPILE_CACHE =
         ThreadLocal.withInitial(CompileCache::new);
@@ -127,22 +127,42 @@ public final class VisibilityConfig {
 
     public static boolean isCurrentBlockCovered() {
         CompileCache cache = COMPILE_CACHE.get();
-        return cache.active && cache.hasCurrentPos && cache.region != null && isCovered(cache.region, cache.currentPos);
+        return cache.active && cache.hasCurrentPos && cache.region != null && isFullyOccluded(cache.region, cache.currentPos);
     }
 
-    public static boolean isCovered(BlockAndTintGetter level, BlockPos pos) {
-        BlockPos.MutableBlockPos above = ABOVE_POS.get();
-        above.setWithOffset(pos, 0, 1, 0);
-        BlockState aboveState = level.getBlockState(above);
-
+    public static boolean isFullyOccluded(BlockAndTintGetter level, BlockPos pos) {
+        BlockPos.MutableBlockPos neighbor = NEIGHBOR_POS.get();
         CompileCache cache = COMPILE_CACHE.get();
-        if (cache.active && cache.region == level && cache.contains(above)) {
-            int index = cache.index(above);
+
+        neighbor.setWithOffset(pos, 0, 1, 0);
+        BlockState aboveState = level.getBlockState(neighbor);
+        if (cache.active && cache.region == level && cache.contains(neighbor)) {
+            int index = cache.index(neighbor);
             cache.states[index] = aboveState;
             cache.generations[index] = cache.generation;
         }
+        if (!aboveState.isSolidRender()) {
+            return false;
+        }
 
-        return aboveState.isSolidRender();
+        neighbor.setWithOffset(pos, 1, 0, 0);
+        if (!level.getBlockState(neighbor).isSolidRender()) {
+            return false;
+        }
+        neighbor.setWithOffset(pos, -1, 0, 0);
+        if (!level.getBlockState(neighbor).isSolidRender()) {
+            return false;
+        }
+        neighbor.setWithOffset(pos, 0, 0, 1);
+        if (!level.getBlockState(neighbor).isSolidRender()) {
+            return false;
+        }
+        neighbor.setWithOffset(pos, 0, 0, -1);
+        if (!level.getBlockState(neighbor).isSolidRender()) {
+            return false;
+        }
+        neighbor.setWithOffset(pos, 0, -1, 0);
+        return level.getBlockState(neighbor).isSolidRender();
     }
 
     private static Path backupPath() {

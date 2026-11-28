@@ -111,7 +111,7 @@ abstract class SectionCompilerMixin {
     ) {
         if (VisibilityConfig.shouldFilterCoveredBlocks()) {
             try {
-                if (CoveredBlockCheck.isCovered(level, pos)) {
+                if (CoveredBlockCheck.isFullyOccluded(level, pos)) {
                     return;
                 }
             } catch (RuntimeException exception) {

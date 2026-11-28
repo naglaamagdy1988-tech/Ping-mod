@@ -1,7 +1,6 @@
 package com.example.pingmod.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
@@ -24,7 +23,7 @@ public final class MobOcclusionCheck {
         }
 
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.level == null || mob == client.player || mob.level() != client.level) {
+        if (client.player == null || client.level == null || mob.level() != client.level) {
             return false;
         }
 

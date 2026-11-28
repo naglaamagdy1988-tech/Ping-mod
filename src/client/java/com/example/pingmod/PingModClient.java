@@ -4,11 +4,9 @@ import com.example.pingmod.client.CoveredBlockCache;
 import com.example.pingmod.client.VisibilityConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.core.BlockPos;
 
 public class PingModClient implements ClientModInitializer {
     private Object previousLevel;
-    private BlockPos previousPlayerBlock;
     private boolean previousSpectator;
 
     @Override
@@ -21,25 +19,16 @@ public class PingModClient implements ClientModInitializer {
                     CoveredBlockCache.clear();
                 }
                 previousLevel = null;
-                previousPlayerBlock = null;
                 return;
             }
 
-            BlockPos playerBlock = BlockPos.containing(
-                client.player.getX(),
-                client.player.getY(),
-                client.player.getZ()
-            );
             boolean spectator = client.player.isSpectator();
 
-            if (previousLevel != client.level
-                || !playerBlock.equals(previousPlayerBlock)
-                || spectator != previousSpectator) {
+            if (previousLevel != client.level || spectator != previousSpectator) {
                 CoveredBlockCache.clear();
             }
 
             previousLevel = client.level;
-            previousPlayerBlock = playerBlock;
             previousSpectator = spectator;
         });
 

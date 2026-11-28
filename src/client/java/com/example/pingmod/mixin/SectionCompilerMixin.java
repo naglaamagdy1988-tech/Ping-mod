@@ -3,9 +3,8 @@ package com.example.pingmod.mixin;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.example.pingmod.PingMod;
-import com.example.pingmod.client.CoveredBlockCache;
+import com.example.pingmod.client.CoveredBlockCheck;
 import com.example.pingmod.client.VisibilityConfig;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -41,10 +40,9 @@ abstract class SectionCompilerMixin {
         BlockStateModel model,
         long seed
     ) {
-        var player = Minecraft.getInstance().player;
-        if (VisibilityConfig.isEnabled() && player != null && !player.isSpectator()) {
+        if (VisibilityConfig.shouldFilterCoveredBlocks()) {
             try {
-                if (CoveredBlockCache.isCovered(level, pos)) {
+                if (CoveredBlockCheck.isCovered(level, pos)) {
                     return;
                 }
             } catch (RuntimeException exception) {

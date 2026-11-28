@@ -56,6 +56,9 @@ abstract class SectionCompilerMixin {
         )
     )
     private BlockState pingmod$reusePrefetchedBlockState(RenderSectionRegion region, BlockPos pos) {
+        if (!VisibilityConfig.shouldFilterCoveredBlocks()) {
+            return region.getBlockState(pos);
+        }
         return CoveredBlockCheck.getCompileBlockState(region, pos);
     }
 

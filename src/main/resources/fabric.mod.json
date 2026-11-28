@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "pingmod",
+  "version": "${version}",
+  "name": "Ping Mod",
+  "description": "A Fabric starter mod.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.pingmod.PingMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

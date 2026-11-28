@@ -23,7 +23,7 @@ The built mod jar will be in `build/libs`.
 
 ## Project details
 
-- Mod version: 1.1.4
+- Mod version: 1.1.5
 
 - Mod ID: `pingmod`
 - Minecraft: 26.3

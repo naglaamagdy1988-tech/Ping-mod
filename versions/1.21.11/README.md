@@ -1,4 +1,4 @@
-# Ping Mod 1.1.5 for Minecraft 1.21.11
+# Ping Mod 1.1.6 for Minecraft 1.21.11
 
 This is the Fabric build for Minecraft 1.21.11. It hides a block only when full solid blocks enclose it on all six sides, preserving side-visible blocks. Transparent blocks do not count as covers, and spectator mode always shows the blocks.
 

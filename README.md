@@ -8,7 +8,7 @@ During chunk rendering, blocks directly below a full solid block are omitted fro
 
 Open **Options → Video Settings** and use **Hide covered blocks: ON/OFF** to change the setting. The choice is saved in `config/pingmod.properties`.
 
-Minecraft retains the actual block data; the cache stores only whether each position is covered.
+Minecraft retains the actual block data; the cache stores only whether each position is covered. If a visibility check fails, the mod falls back to rendering normally. Settings are written through a temporary file with a backup copy.
 
 ## Requirements
 

@@ -53,13 +53,13 @@ public final class CoveredBlocksScreen extends Screen {
         graphics.centeredText(this.font,
             Component.translatable("options.pingmod.renderingDescription"),
             centerX, top + 19, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font,
+        graphics.centeredText(this.font,
             Component.translatable("options.pingmod.menuDescription1"),
             centerX, top + 43, 0xFFCFD5DF);
-        graphics.drawCenteredString(this.font,
+        graphics.centeredText(this.font,
             Component.translatable("options.pingmod.menuDescription2"),
             centerX, top + 56, 0xFFCFD5DF);
-        graphics.drawCenteredString(this.font,
+        graphics.centeredText(this.font,
             Component.translatable("options.pingmod.spectatorDescription"),
             centerX, top + 113, 0xFF91DABD);
     }

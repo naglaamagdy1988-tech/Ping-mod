@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -46,6 +47,32 @@ abstract class SectionCompilerMixin {
         CallbackInfoReturnable<SectionCompiler.Results> cir
     ) {
         CoveredBlockCheck.endCompile();
+    }
+
+    @Redirect(
+        method = "compile",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;getRenderShape()Lnet/minecraft/world/level/block/RenderShape;"
+        ),
+        require = 0
+    )
+    private RenderShape pingmod$avoidCoveredModelCollection(BlockState state) {
+        RenderShape renderShape = state.getRenderShape();
+        if (renderShape != RenderShape.MODEL || !VisibilityConfig.shouldFilterCoveredBlocks()) {
+            return renderShape;
+        }
+
+        try {
+            if (CoveredBlockCheck.isCurrentBlockCovered()) {
+                return RenderShape.INVISIBLE;
+            }
+        } catch (RuntimeException exception) {
+            if (WARNED_ABOUT_VISIBILITY_FAILURE.compareAndSet(false, true)) {
+                PingMod.LOGGER.warn("Covered-block check failed; rendering blocks normally as a fallback.", exception);
+            }
+        }
+        return renderShape;
     }
 
     @Redirect(

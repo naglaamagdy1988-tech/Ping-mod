@@ -111,6 +111,7 @@ public final class VisibilityConfig {
         if (cache.active) {
             cache.currentPos.set(pos.getX(), pos.getY(), pos.getZ());
             cache.hasCurrentPos = true;
+            cache.visibilityCheckDone = false;
         }
         if (cache.active && cache.region == region && cache.contains(pos)) {
             int index = cache.index(pos);
@@ -131,8 +132,25 @@ public final class VisibilityConfig {
     }
 
     public static boolean isFullyOccluded(BlockAndTintGetter level, BlockPos pos) {
-        BlockPos.MutableBlockPos neighbor = NEIGHBOR_POS.get();
         CompileCache cache = COMPILE_CACHE.get();
+        boolean isCurrentCompileBlock = cache.active
+            && cache.region == level
+            && cache.hasCurrentPos
+            && cache.currentPos.equals(pos);
+        if (isCurrentCompileBlock && cache.visibilityCheckDone) {
+            return cache.currentBlockFullyOccluded;
+        }
+
+        boolean fullyOccluded = checkFullyOccluded(level, pos, cache);
+        if (isCurrentCompileBlock) {
+            cache.currentBlockFullyOccluded = fullyOccluded;
+            cache.visibilityCheckDone = true;
+        }
+        return fullyOccluded;
+    }
+
+    private static boolean checkFullyOccluded(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
+        BlockPos.MutableBlockPos neighbor = NEIGHBOR_POS.get();
 
         neighbor.setWithOffset(pos, 0, 1, 0);
         BlockState aboveState = level.getBlockState(neighbor);
@@ -214,6 +232,8 @@ public final class VisibilityConfig {
         private boolean active;
         private final BlockPos.MutableBlockPos currentPos = new BlockPos.MutableBlockPos();
         private boolean hasCurrentPos;
+        private boolean visibilityCheckDone;
+        private boolean currentBlockFullyOccluded;
 
         private void begin(RenderSectionRegion region, SectionPos sectionPos, boolean active) {
             this.region = region;

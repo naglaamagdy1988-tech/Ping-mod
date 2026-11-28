@@ -1,6 +1,7 @@
 package com.example.pingmod.mixin;
 
 import com.example.pingmod.client.CoveredBlockCache;
+import com.example.pingmod.client.VisibilityConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
@@ -35,7 +36,10 @@ abstract class SectionCompilerMixin {
         long seed
     ) {
         var player = Minecraft.getInstance().player;
-        if (player != null && !player.isSpectator() && CoveredBlockCache.isCovered(level, pos)) {
+        if (VisibilityConfig.isEnabled()
+            && player != null
+            && !player.isSpectator()
+            && CoveredBlockCache.isCovered(level, pos)) {
             return;
         }
 

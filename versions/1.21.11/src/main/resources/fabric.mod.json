@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "pingmod",
+  "version": "${version}",
+  "name": "Ping Mod",
+  "description": "Hides blocks directly beneath full solid blocks, with spectator visibility.",
+  "authors": ["naglaamagdy1988-tech"],
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.pingmod.PingMod"],
+    "client": ["com.example.pingmod.PingModClient"],
+    "sodium:config_api_user": ["com.example.pingmod.client.PingModSodiumConfig"]
+  },
+  "suggests": {
+    "sodium": "*"
+  },
+  "mixins": [
+    {
+      "config": "pingmod.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

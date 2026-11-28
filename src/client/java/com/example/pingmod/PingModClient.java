@@ -59,7 +59,7 @@ public class PingModClient implements ClientModInitializer {
 
             screen.addRenderableWidget(
                 Button.builder(Component.translatable("options.pingmod.titleScreenButton"),
-                    button -> client.setScreen(new CoveredBlocksScreen(screen)))
+                    button -> client.gui.setScreen(new CoveredBlocksScreen(screen)))
                     .bounds(centerX - 27, buttonY, 56, optionsButton.getHeight())
                     .build()
             );

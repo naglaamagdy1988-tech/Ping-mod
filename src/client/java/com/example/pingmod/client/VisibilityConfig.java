@@ -3,10 +3,13 @@ package com.example.pingmod.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 
+import com.example.pingmod.PingMod;
 import net.minecraft.client.Minecraft;
 
 public final class VisibilityConfig {
@@ -19,14 +22,31 @@ public final class VisibilityConfig {
 
     public static void load(Minecraft client) {
         configPath = client.gameDirectory.toPath().resolve("config").resolve("pingmod.properties");
+        if (read(configPath)) {
+            return;
+        }
+
+        Path backupPath = backupPath();
+        if (Files.exists(backupPath) && read(backupPath)) {
+            PingMod.LOGGER.warn("Loaded Ping Mod settings from backup file.");
+        } else {
+            enabled = true;
+        }
+    }
+
+    private static boolean read(Path path) {
+        if (!Files.exists(path)) {
+            return false;
+        }
+
         Properties properties = new Properties();
-        if (Files.exists(configPath)) {
-            try (InputStream input = Files.newInputStream(configPath)) {
-                properties.load(input);
-                enabled = Boolean.parseBoolean(properties.getProperty(ENABLED_KEY, "true"));
-            } catch (IOException exception) {
-                enabled = true;
-            }
+        try (InputStream input = Files.newInputStream(path)) {
+            properties.load(input);
+            enabled = Boolean.parseBoolean(properties.getProperty(ENABLED_KEY, "true"));
+            return true;
+        } catch (IOException | IllegalArgumentException exception) {
+            PingMod.LOGGER.warn("Could not read Ping Mod settings from {}.", path, exception);
+            return false;
         }
     }
 
@@ -40,20 +60,41 @@ public final class VisibilityConfig {
         save();
     }
 
+    private static Path backupPath() {
+        return configPath.resolveSibling(configPath.getFileName() + ".bak");
+    }
+
     private static void save() {
         if (configPath == null) {
             return;
         }
 
+        Path temporaryPath = configPath.resolveSibling(configPath.getFileName() + ".tmp");
         Properties properties = new Properties();
         properties.setProperty(ENABLED_KEY, Boolean.toString(enabled));
+
         try {
             Files.createDirectories(configPath.getParent());
-            try (OutputStream output = Files.newOutputStream(configPath)) {
+            if (Files.exists(configPath)) {
+                Files.copy(configPath, backupPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            try (OutputStream output = Files.newOutputStream(temporaryPath)) {
                 properties.store(output, "Ping Mod client settings");
             }
+
+            try {
+                Files.move(temporaryPath, configPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporaryPath, configPath, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
-            // Keep the in-game setting active for this session even if saving fails.
+            PingMod.LOGGER.warn("Could not save Ping Mod settings; the selection remains active for this session.", exception);
+            try {
+                Files.deleteIfExists(temporaryPath);
+            } catch (IOException ignored) {
+                // A leftover temporary file is safe and will be replaced on the next save.
+            }
         }
     }
 }

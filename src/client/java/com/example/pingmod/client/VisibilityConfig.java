@@ -14,7 +14,10 @@ import net.minecraft.client.Minecraft;
 
 public final class VisibilityConfig {
     private static final String ENABLED_KEY = "hide-covered-blocks";
-    private static boolean enabled = true;
+    private static volatile boolean enabled = true;
+    private static volatile boolean shouldFilterCoveredBlocks;
+    private static boolean playerPresent;
+    private static boolean spectator;
     private static Path configPath;
 
     private VisibilityConfig() {
@@ -54,18 +57,32 @@ public final class VisibilityConfig {
         return enabled;
     }
 
+    public static boolean shouldFilterCoveredBlocks() {
+        return shouldFilterCoveredBlocks;
+    }
+
+    public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
+        playerPresent = hasPlayer;
+        spectator = isSpectator;
+        updateRenderFlag();
+    }
+
     public static void setEnabled(boolean value) {
         if (enabled == value) {
             return;
         }
 
         enabled = value;
-        CoveredBlockCache.clear();
+        updateRenderFlag();
         Minecraft client = Minecraft.getInstance();
         if (client.level != null) {
             client.levelExtractor.allChanged();
         }
         save();
+    }
+
+    private static void updateRenderFlag() {
+        shouldFilterCoveredBlocks = enabled && playerPresent && !spectator;
     }
 
     private static Path backupPath() {

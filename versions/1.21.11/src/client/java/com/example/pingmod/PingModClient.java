@@ -1,0 +1,70 @@
+package com.example.pingmod;
+
+import com.example.pingmod.client.CoveredBlocksScreen;
+import com.example.pingmod.client.VisibilityConfig;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
+
+public final class PingModClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        VisibilityConfig.load(Minecraft.getInstance());
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            boolean hasPlayer = client.player != null;
+            boolean spectator = hasPlayer && client.player.isSpectator();
+            VisibilityConfig.updateRenderContext(hasPlayer, spectator);
+        });
+
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (!(screen instanceof TitleScreen)) {
+                return;
+            }
+
+            AbstractWidget optionsButton = null;
+            AbstractWidget quitButton = null;
+            String optionsLabel = Component.translatable("menu.options").getString();
+            String quitLabel = Component.translatable("menu.quit").getString();
+
+            for (var child : screen.children()) {
+                if (child instanceof AbstractWidget widget) {
+                    String label = widget.getMessage().getString();
+                    if (label.equals(optionsLabel)) {
+                        optionsButton = widget;
+                    } else if (label.equals(quitLabel)) {
+                        quitButton = widget;
+                    }
+                }
+            }
+
+            if (optionsButton == null || quitButton == null) {
+                PingMod.LOGGER.warn("Could not place the HCB title-screen button; vanilla buttons were not found.");
+                return;
+            }
+
+            int centerX = scaledWidth / 2;
+            int buttonY = optionsButton.getY();
+            optionsButton.setWidth(70);
+            optionsButton.setX(centerX - 100);
+            quitButton.setWidth(68);
+            quitButton.setX(centerX + 32);
+
+            Screens.getWidgets(screen).add(
+                Button.builder(Component.translatable("options.pingmod.titleScreenButton"),
+                    button -> client.setScreen(new CoveredBlocksScreen(screen)))
+                    .bounds(centerX - 27, buttonY, 56, optionsButton.getHeight())
+                    .build()
+            );
+        });
+
+        PingMod.LOGGER.info("Ping Mod client initialized");
+    }
+}

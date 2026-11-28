@@ -1,21 +1,24 @@
 # Ping Mod
 
-A Java mod starter built with Fabric for Minecraft 1.21.1.
+A Java Fabric starter project for Minecraft 26.3.
+
+## Requirements
+
+- JDK 25
+- IntelliJ IDEA or another Java IDE with Gradle support
 
 ## Build
 
-Install JDK 21, then run:
+On Windows, run `gradlew.bat build`. On macOS/Linux, run `./gradlew build`.
 
-- Windows: `gradlew.bat build`
-- macOS/Linux: `./gradlew build`
-
-The mod jar will be in `build/libs`.
+The built mod jar will be in `build/libs`.
 
 ## Project details
 
 - Mod ID: `pingmod`
-- Java package: `com.example.pingmod`
-- Minecraft: 1.21.1
-- Loader: Fabric
+- Minecraft: 26.3
+- Fabric Loader: 0.20.1
+- Fabric API: 0.166.2+26.3
+- Java: 25
 
-This is a starter scaffold. The block-visibility feature can be implemented in the client rendering code next.
+The project separates common and client code so client rendering features can live under `src/client/java`.

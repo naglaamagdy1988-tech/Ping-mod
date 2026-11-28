@@ -9,7 +9,11 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.example.pingmod.PingMod"],
-    "client": ["com.example.pingmod.PingModClient"]
+    "client": ["com.example.pingmod.PingModClient"],
+    "sodium:config_api_user": ["com.example.pingmod.client.PingModSodiumConfig"]
+  },
+  "suggests": {
+    "sodium": "*"
   },
   "mixins": [
     {

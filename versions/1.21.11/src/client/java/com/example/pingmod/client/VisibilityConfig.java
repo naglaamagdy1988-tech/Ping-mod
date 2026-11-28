@@ -136,11 +136,11 @@ public final class VisibilityConfig {
         return aboveState.isSolidRender();
     }
 
-    private Path backupPath() {
+    private static Path backupPath() {
         return configPath.resolveSibling(configPath.getFileName() + ".bak");
     }
 
-    private void save() {
+    private static void save() {
         if (configPath == null) {
             return;
         }

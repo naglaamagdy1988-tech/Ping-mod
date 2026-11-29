@@ -1,13 +1,13 @@
 {
-  "options.pingmod.hideCoveredBlocks": "Hide covered blocks",
-  "options.pingmod.hideCoveredBlocks.tooltip": "Hide blocks fully enclosed by solid blocks.",
+  "options.pingmod.hideCoveredBlocks": "Hide covered blocks & mobs",
+  "options.pingmod.hideCoveredBlocks.tooltip": "Hide fully enclosed blocks and mobs hidden behind solid blocks.",
   "options.pingmod.sodiumPage": "Ping Mod",
   "options.pingmod.titleScreenButton": "HCB",
   "options.pingmod.menuTitle": "Ping Mod Settings",
   "options.pingmod.renderingDescription": "WORLD RENDERING",
-  "options.pingmod.menuDescription1": "Fully enclosed blocks are skipped.",
-  "options.pingmod.menuDescription2": "Blocks visible from a side stay visible.",
-  "options.pingmod.spectatorDescription": "Spectator mode always shows blocks.",
-  "options.pingmod.hideCoveredBlocks.on": "Hide covered blocks: ON",
-  "options.pingmod.hideCoveredBlocks.off": "Hide covered blocks: OFF"
+  "options.pingmod.menuDescription1": "Fully enclosed blocks and hidden mobs are skipped.",
+  "options.pingmod.menuDescription2": "Targets visible around a side stay visible.",
+  "options.pingmod.spectatorDescription": "Spectator mode always shows blocks and mobs.",
+  "options.pingmod.hideCoveredBlocks.on": "Hide covered blocks & mobs: ON",
+  "options.pingmod.hideCoveredBlocks.off": "Hide covered blocks & mobs: OFF"
 }

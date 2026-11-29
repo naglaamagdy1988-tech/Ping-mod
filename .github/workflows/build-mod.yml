@@ -29,11 +29,14 @@ jobs:
       - name: Build mod
         run: gradle build
 
+      - name: Name installable mod file 1.3
+        run: cp build/libs/ping-mod-1.3.0.jar build/libs/ping-mod-1.3.jar
+
       - name: Upload installable mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: ping-mod-1.2.2-minecraft-26.3
-          path: build/libs/ping-mod-1.2.2.jar
+          name: ping-mod-1.3-minecraft-26.3
+          path: build/libs/ping-mod-1.3.jar
           if-no-files-found: error
 
   build-1-21-11:
@@ -56,9 +59,12 @@ jobs:
       - name: Build Minecraft 1.21.11 mod
         run: gradle -p versions/1.21.11 build
 
+      - name: Name installable mod file 1.3
+        run: cp versions/1.21.11/build/libs/ping-mod-1.3.0.jar versions/1.21.11/build/libs/ping-mod-1.3.jar
+
       - name: Upload Minecraft 1.21.11 mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: ping-mod-1.2.2-minecraft-1.21.11
-          path: versions/1.21.11/build/libs/ping-mod-1.2.2.jar
+          name: ping-mod-1.3-minecraft-1.21.11
+          path: versions/1.21.11/build/libs/ping-mod-1.3.jar
           if-no-files-found: error

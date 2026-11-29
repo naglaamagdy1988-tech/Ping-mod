@@ -23,8 +23,8 @@ The built mod jar will be in `build/libs`.
 
 ## Project details
 
-- Mod version: 1.2.2
-
+- Mod version: 1.3.0
+- Mod file label: 1.3
 - Mod ID: `pingmod`
 - Minecraft: 26.3
 - Fabric Loader: 0.20.1

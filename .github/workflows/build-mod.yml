@@ -29,10 +29,13 @@ jobs:
       - name: Build mod
         run: gradle build
 
-      - name: Upload Minecraft 26.3 mod JAR directly
+      - name: Package Minecraft 26.3 mod as ZIP
+        run: jar --create --file build/libs/ping-mod-26.3-1.4.1.zip -C build/libs ping-mod-26.3-1.4.1.jar
+
+      - name: Upload Minecraft 26.3 mod ZIP
         uses: actions/upload-artifact@v7
         with:
-          path: build/libs/ping-mod-26.3-1.4.1.jar
+          path: build/libs/ping-mod-26.3-1.4.1.zip
           archive: false
           if-no-files-found: error
 
@@ -56,9 +59,12 @@ jobs:
       - name: Build Minecraft 1.21.11 mod
         run: gradle -p versions/1.21.11 build
 
-      - name: Upload Minecraft 1.21.11 mod JAR directly
+      - name: Package Minecraft 1.21.11 mod as ZIP
+        run: jar --create --file versions/1.21.11/build/libs/ping-mod-1.21.11-1.4.1.zip -C versions/1.21.11/build/libs ping-mod-1.21.11-1.4.1.jar
+
+      - name: Upload Minecraft 1.21.11 mod ZIP
         uses: actions/upload-artifact@v7
         with:
-          path: versions/1.21.11/build/libs/ping-mod-1.21.11-1.4.1.jar
+          path: versions/1.21.11/build/libs/ping-mod-1.21.11-1.4.1.zip
           archive: false
           if-no-files-found: error

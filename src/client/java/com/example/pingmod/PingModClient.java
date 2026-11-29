@@ -1,6 +1,7 @@
 package com.example.pingmod;
 
 import com.example.pingmod.client.CoveredBlocksScreen;
+import com.example.pingmod.client.MobOcclusionCheck;
 import com.example.pingmod.client.VisibilityConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,6 +20,9 @@ public class PingModClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean hasPlayer = client.player != null;
+            if (!hasPlayer) {
+                MobOcclusionCheck.clearCache();
+            }
             boolean spectator = hasPlayer && client.player.isSpectator();
             VisibilityConfig.updateRenderContext(hasPlayer, spectator);
         });

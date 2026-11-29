@@ -1,6 +1,6 @@
 package com.example.pingmod.client;
 
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -14,11 +14,17 @@ import net.minecraft.world.phys.Vec3;
 
 public final class MobOcclusionCheck {
     private static final double[] EDGE_SAMPLE_POINTS = {0.15, 0.85};
-    private static final Map<Integer, CachedResult> OCCLUSION_CACHE = new HashMap<>();
+    private static final Map<Entity, Boolean> OCCLUSION_CACHE = new IdentityHashMap<>();
     private static Level cachedLevel;
     private static long cachedGameTime = Long.MIN_VALUE;
 
     private MobOcclusionCheck() {
+    }
+
+    public static void clearCache() {
+        OCCLUSION_CACHE.clear();
+        cachedLevel = null;
+        cachedGameTime = Long.MIN_VALUE;
     }
 
     public static boolean isFullyOccluded(Entity entity) {
@@ -28,6 +34,7 @@ public final class MobOcclusionCheck {
 
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null || mob.level() != client.level) {
+            clearCache();
             return false;
         }
 
@@ -39,13 +46,13 @@ public final class MobOcclusionCheck {
             cachedGameTime = gameTime;
         }
 
-        CachedResult cached = OCCLUSION_CACHE.get(entity.getId());
-        if (cached != null && cached.entity == entity) {
-            return cached.fullyOccluded;
+        Boolean cached = OCCLUSION_CACHE.get(entity);
+        if (cached != null) {
+            return cached;
         }
 
         boolean fullyOccluded = checkFullyOccluded(mob, level, client.player.getEyePosition());
-        OCCLUSION_CACHE.put(entity.getId(), new CachedResult(entity, fullyOccluded));
+        OCCLUSION_CACHE.put(entity, fullyOccluded);
         return fullyOccluded;
     }
 
@@ -125,15 +132,5 @@ public final class MobOcclusionCheck {
 
     private static double lerp(double min, double max, double amount) {
         return min + (max - min) * amount;
-    }
-
-    private static final class CachedResult {
-        private final Entity entity;
-        private final boolean fullyOccluded;
-
-        private CachedResult(Entity entity, boolean fullyOccluded) {
-            this.entity = entity;
-            this.fullyOccluded = fullyOccluded;
-        }
     }
 }

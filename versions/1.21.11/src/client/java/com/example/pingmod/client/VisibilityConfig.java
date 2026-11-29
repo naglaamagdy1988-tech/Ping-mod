@@ -164,34 +164,43 @@ public final class VisibilityConfig {
         BlockPos.MutableBlockPos neighbor = NEIGHBOR_POS.get();
 
         neighbor.setWithOffset(pos, 0, 1, 0);
-        BlockState aboveState = level.getBlockState(neighbor);
-        if (cache.active && cache.region == level && cache.contains(neighbor)) {
-            int index = cache.index(neighbor);
-            cache.states[index] = aboveState;
-            cache.generations[index] = cache.generation;
-        }
+        BlockState aboveState = getNeighborState(level, neighbor, cache);
         if (!aboveState.isSolidRender()) {
             return false;
         }
 
         neighbor.setWithOffset(pos, 1, 0, 0);
-        if (!level.getBlockState(neighbor).isSolidRender()) {
+        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
             return false;
         }
         neighbor.setWithOffset(pos, -1, 0, 0);
-        if (!level.getBlockState(neighbor).isSolidRender()) {
+        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
             return false;
         }
         neighbor.setWithOffset(pos, 0, 0, 1);
-        if (!level.getBlockState(neighbor).isSolidRender()) {
+        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
             return false;
         }
         neighbor.setWithOffset(pos, 0, 0, -1);
-        if (!level.getBlockState(neighbor).isSolidRender()) {
+        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
             return false;
         }
         neighbor.setWithOffset(pos, 0, -1, 0);
-        return level.getBlockState(neighbor).isSolidRender();
+        return getNeighborState(level, neighbor, cache).isSolidRender();
+    }
+
+    private static BlockState getNeighborState(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
+        if (cache.active && cache.region == level && cache.contains(pos)) {
+            int index = cache.index(pos);
+            if (cache.generations[index] == cache.generation) {
+                return cache.states[index];
+            }
+            BlockState state = level.getBlockState(pos);
+            cache.states[index] = state;
+            cache.generations[index] = cache.generation;
+            return state;
+        }
+        return level.getBlockState(pos);
     }
 
     private static Path backupPath() {

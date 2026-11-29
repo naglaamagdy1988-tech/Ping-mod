@@ -17,9 +17,6 @@ public final class MobOcclusionCheck {
     private static final Map<Integer, CachedResult> OCCLUSION_CACHE = new HashMap<>();
     private static Level cachedLevel;
     private static long cachedGameTime = Long.MIN_VALUE;
-    private static double cachedCameraX = Double.NaN;
-    private static double cachedCameraY = Double.NaN;
-    private static double cachedCameraZ = Double.NaN;
 
     private MobOcclusionCheck() {
     }
@@ -28,9 +25,6 @@ public final class MobOcclusionCheck {
         OCCLUSION_CACHE.clear();
         cachedLevel = null;
         cachedGameTime = Long.MIN_VALUE;
-        cachedCameraX = Double.NaN;
-        cachedCameraY = Double.NaN;
-        cachedCameraZ = Double.NaN;
     }
 
     public static boolean isFullyOccluded(Entity entity, double cameraX, double cameraY, double cameraZ) {
@@ -45,14 +39,10 @@ public final class MobOcclusionCheck {
 
         Level level = client.level;
         long gameTime = level.getGameTime();
-        if (cachedLevel != level || cachedGameTime != gameTime
-            || cachedCameraX != cameraX || cachedCameraY != cameraY || cachedCameraZ != cameraZ) {
+        if (cachedLevel != level || cachedGameTime != gameTime) {
             OCCLUSION_CACHE.clear();
             cachedLevel = level;
             cachedGameTime = gameTime;
-            cachedCameraX = cameraX;
-            cachedCameraY = cameraY;
-            cachedCameraZ = cameraZ;
         }
 
         CachedResult cached = OCCLUSION_CACHE.get(entity.getId());

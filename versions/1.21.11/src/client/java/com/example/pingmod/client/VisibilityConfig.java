@@ -75,20 +75,13 @@ public final class VisibilityConfig {
     }
 
     public static boolean shouldFilterCoveredMobs() {
-        return shouldFilterCoveredBlocks && !spectator;
+        return shouldFilterCoveredBlocks && playerPresent && !spectator;
     }
 
     public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
-        boolean wasFiltering = shouldFilterCoveredBlocks;
         playerPresent = hasPlayer;
         spectator = isSpectator;
         updateRenderFlag();
-        if (wasFiltering != shouldFilterCoveredBlocks) {
-            Minecraft client = Minecraft.getInstance();
-            if (client.levelRenderer != null) {
-                client.levelRenderer.allChanged();
-            }
-        }
     }
 
     public static void setEnabled(boolean value) {
@@ -106,7 +99,7 @@ public final class VisibilityConfig {
     }
 
     private static void updateRenderFlag() {
-        shouldFilterCoveredBlocks = enabled && playerPresent;
+        shouldFilterCoveredBlocks = enabled;
     }
 
     public static void beginCompile(RenderSectionRegion region, SectionPos sectionPos, boolean active) {

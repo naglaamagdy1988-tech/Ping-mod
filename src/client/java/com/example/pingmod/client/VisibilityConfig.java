@@ -26,14 +26,15 @@ public final class VisibilityConfig {
     public static void load(Minecraft client) {
         configPath = client.gameDirectory.toPath().resolve("config").resolve("pingmod.properties");
         if (read(configPath)) {
-            return;
-        }
-
-        Path backupPath = backupPath();
-        if (Files.exists(backupPath) && read(backupPath)) {
-            PingMod.LOGGER.warn("Loaded Ping Mod settings from backup file.");
+            updateRenderFlag();
         } else {
-            enabled = true;
+            Path backupPath = backupPath();
+            if (Files.exists(backupPath) && read(backupPath)) {
+                PingMod.LOGGER.warn("Loaded Ping Mod settings from backup file.");
+            } else {
+                enabled = true;
+            }
+            updateRenderFlag();
         }
     }
 
@@ -62,20 +63,13 @@ public final class VisibilityConfig {
     }
 
     public static boolean shouldFilterCoveredMobs() {
-        return shouldFilterCoveredBlocks && !spectator;
+        return shouldFilterCoveredBlocks && playerPresent && !spectator;
     }
 
     public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
-        boolean wasFiltering = shouldFilterCoveredBlocks;
         playerPresent = hasPlayer;
         spectator = isSpectator;
         updateRenderFlag();
-        if (wasFiltering != shouldFilterCoveredBlocks) {
-            Minecraft client = Minecraft.getInstance();
-            if (client.level != null) {
-                client.levelExtractor.allChanged();
-            }
-        }
     }
 
     public static void setEnabled(boolean value) {
@@ -93,7 +87,7 @@ public final class VisibilityConfig {
     }
 
     private static void updateRenderFlag() {
-        shouldFilterCoveredBlocks = enabled && playerPresent;
+        shouldFilterCoveredBlocks = enabled;
     }
 
     private static Path backupPath() {

@@ -1,6 +1,6 @@
 # Ping Mod 1.4 for Minecraft 1.21.11
 
-This is the Fabric build for Minecraft 1.21.11. It hides a block only when full solid blocks enclose it on all six sides, preserving side-visible blocks. Transparent blocks do not count as covers. Mobs fully hidden behind solid blocks are skipped too, and spectator mode always shows blocks and mobs.
+This is the Fabric build for Minecraft 1.21.11. It hides a block only when full solid blocks enclose it on all six sides, preserving side-visible blocks. Transparent blocks do not count as covers. This block optimization also works in spectator mode. Mobs fully hidden behind solid blocks are skipped in normal play and remain visible in spectator mode.
 
 The setting is available in **Options → Video Settings**, in Sodium's video settings when Sodium is installed, and from the **HCB** title-screen button. The setting is stored in `config/pingmod.properties`.
 

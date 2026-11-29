@@ -31,7 +31,7 @@ abstract class MobRenderMixin {
         float partialTicks,
         CallbackInfoReturnable<Boolean> cir
     ) {
-        if (!cir.getReturnValue() || !VisibilityConfig.shouldFilterCoveredBlocks()) {
+        if (!cir.getReturnValue() || !VisibilityConfig.shouldFilterCoveredMobs()) {
             return;
         }
 

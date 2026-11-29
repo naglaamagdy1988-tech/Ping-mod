@@ -7,7 +7,7 @@
   "options.pingmod.renderingDescription": "WORLD RENDERING",
   "options.pingmod.menuDescription1": "Fully enclosed blocks and hidden mobs are skipped.",
   "options.pingmod.menuDescription2": "Targets visible around a side stay visible.",
-  "options.pingmod.spectatorDescription": "Spectator mode always shows blocks and mobs.",
+  "options.pingmod.spectatorDescription": "Covered blocks stay optimized; mobs stay visible.",
   "options.pingmod.hideCoveredBlocks.on": "Hide covered blocks & mobs: ON",
   "options.pingmod.hideCoveredBlocks.off": "Hide covered blocks & mobs: OFF"
 }

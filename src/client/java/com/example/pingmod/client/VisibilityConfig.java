@@ -61,6 +61,10 @@ public final class VisibilityConfig {
         return shouldFilterCoveredBlocks;
     }
 
+    public static boolean shouldFilterCoveredMobs() {
+        return shouldFilterCoveredBlocks && !spectator;
+    }
+
     public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
         boolean wasFiltering = shouldFilterCoveredBlocks;
         playerPresent = hasPlayer;
@@ -89,7 +93,7 @@ public final class VisibilityConfig {
     }
 
     private static void updateRenderFlag() {
-        shouldFilterCoveredBlocks = enabled && playerPresent && !spectator;
+        shouldFilterCoveredBlocks = enabled && playerPresent;
     }
 
     private static Path backupPath() {

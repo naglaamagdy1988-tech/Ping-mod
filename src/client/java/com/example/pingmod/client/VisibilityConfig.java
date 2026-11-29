@@ -62,9 +62,16 @@ public final class VisibilityConfig {
     }
 
     public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
+        boolean wasFiltering = shouldFilterCoveredBlocks;
         playerPresent = hasPlayer;
         spectator = isSpectator;
         updateRenderFlag();
+        if (wasFiltering != shouldFilterCoveredBlocks) {
+            Minecraft client = Minecraft.getInstance();
+            if (client.level != null) {
+                client.levelExtractor.allChanged();
+            }
+        }
     }
 
     public static void setEnabled(boolean value) {

@@ -35,7 +35,7 @@ abstract class MobRenderMixin {
         }
 
         try {
-            if (MobOcclusionCheck.isFullyOccluded(entity)) {
+            if (MobOcclusionCheck.isFullyOccluded(entity, cameraX, cameraY, cameraZ)) {
                 cir.setReturnValue(false);
             }
         } catch (RuntimeException exception) {

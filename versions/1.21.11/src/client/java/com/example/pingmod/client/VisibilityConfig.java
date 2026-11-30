@@ -29,7 +29,6 @@ public final class VisibilityConfig {
     private static volatile boolean shouldFilterCoveredBlocks;
     private static volatile boolean playerPresent;
     private static volatile boolean spectator;
-    private static volatile int playerSectionMinY;
     private static Path configPath;
 
     private VisibilityConfig() {
@@ -79,18 +78,9 @@ public final class VisibilityConfig {
         return shouldFilterCoveredBlocks && playerPresent && !spectator;
     }
 
-    public static boolean shouldFilterLowerSections() {
-        return shouldFilterCoveredBlocks && playerPresent && !spectator;
-    }
-
-    public static boolean shouldHideSectionBelowPlayer(int sectionMinY) {
-        return shouldFilterLowerSections() && sectionMinY < playerSectionMinY;
-    }
-
-    public static void updateRenderContext(boolean hasPlayer, boolean isSpectator, int sectionMinY) {
+    public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
         playerPresent = hasPlayer;
         spectator = isSpectator;
-        playerSectionMinY = sectionMinY;
         updateRenderFlag();
     }
 
@@ -130,10 +120,7 @@ public final class VisibilityConfig {
         if (cache.active && cache.region == region && cache.contains(pos)) {
             int index = cache.index(pos);
             if (cache.generations[index] == cache.generation) {
-                cache.generations[index] = 0;
-                BlockState prefetched = cache.states[index];
-                cache.states[index] = null;
-                return prefetched;
+                return cache.states[index];
             }
         }
 

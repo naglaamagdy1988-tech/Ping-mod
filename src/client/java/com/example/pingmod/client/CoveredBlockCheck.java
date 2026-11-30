@@ -33,10 +33,7 @@ public final class CoveredBlockCheck {
         if (cache.active && cache.region == region && cache.contains(pos)) {
             int index = cache.index(pos);
             if (cache.generations[index] == cache.generation) {
-                cache.generations[index] = 0;
-                BlockState prefetched = cache.states[index];
-                cache.states[index] = null;
-                return prefetched;
+                return cache.states[index];
             }
         }
 

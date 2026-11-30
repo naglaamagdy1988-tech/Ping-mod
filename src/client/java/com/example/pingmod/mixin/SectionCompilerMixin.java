@@ -7,10 +7,6 @@ import com.example.pingmod.client.CoveredBlockCheck;
 import com.example.pingmod.client.VisibilityConfig;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.BlockQuadOutput;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.core.BlockPos;
@@ -89,38 +85,4 @@ abstract class SectionCompilerMixin {
         return CoveredBlockCheck.getCompileBlockState(region, pos);
     }
 
-    @Redirect(
-        method = "compile",
-        at = @At(
-            value = "INVOKE",
-            target = "net/minecraft/client/renderer/block/ModelBlockRenderer.tesselateBlock(Lnet/minecraft/client/renderer/block/BlockQuadOutput;FFFLnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;J)V"
-        ),
-        require = 0
-    )
-    private void pingmod$skipCoveredBlocks(
-        ModelBlockRenderer renderer,
-        BlockQuadOutput output,
-        float x,
-        float y,
-        float z,
-        BlockAndTintGetter level,
-        BlockPos pos,
-        BlockState state,
-        BlockStateModel model,
-        long seed
-    ) {
-        if (VisibilityConfig.shouldFilterCoveredBlocks()) {
-            try {
-                if (CoveredBlockCheck.isFullyOccluded(level, pos)) {
-                    return;
-                }
-            } catch (RuntimeException exception) {
-                if (WARNED_ABOUT_VISIBILITY_FAILURE.compareAndSet(false, true)) {
-                    PingMod.LOGGER.warn("Covered-block check failed; rendering blocks normally as a fallback.", exception);
-                }
-            }
-        }
-
-        renderer.tesselateBlock(output, x, y, z, level, pos, state, model, seed);
-    }
 }

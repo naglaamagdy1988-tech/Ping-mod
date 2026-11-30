@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "SectionCompilerMixin",
-    "SectionVisibilityMixin",
     "MobRenderMixin",
     "BlockEntityRenderMixin",
     "accessor.OptionsSubScreenAccessor",

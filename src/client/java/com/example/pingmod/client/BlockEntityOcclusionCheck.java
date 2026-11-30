@@ -1,5 +1,8 @@
 package com.example.pingmod.client;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.Level;
@@ -7,6 +10,8 @@ import net.minecraft.world.level.Level;
 public final class BlockEntityOcclusionCheck {
     private static final ThreadLocal<BlockPos.MutableBlockPos> NEIGHBOR_POS =
         ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+    private static final ThreadLocal<OcclusionCache> OCCLUSION_CACHE =
+        ThreadLocal.withInitial(OcclusionCache::new);
 
     private BlockEntityOcclusionCheck() {
     }
@@ -18,6 +23,19 @@ public final class BlockEntityOcclusionCheck {
             return false;
         }
 
+        OcclusionCache cache = OCCLUSION_CACHE.get();
+        cache.beginTick(level, level.getGameTime());
+        Boolean cached = cache.results.get(blockEntity);
+        if (cached != null) {
+            return cached;
+        }
+
+        boolean fullyOccluded = checkFullyOccluded(level, pos);
+        cache.results.put(blockEntity, fullyOccluded);
+        return fullyOccluded;
+    }
+
+    private static boolean checkFullyOccluded(Level level, BlockPos pos) {
         BlockPos.MutableBlockPos neighbor = NEIGHBOR_POS.get();
         neighbor.setWithOffset(pos, 0, 1, 0);
         if (!level.getBlockState(neighbor).isSolidRender()) {
@@ -42,5 +60,18 @@ public final class BlockEntityOcclusionCheck {
         neighbor.setWithOffset(pos, 0, -1, 0);
         return level.getBlockState(neighbor).isSolidRender();
     }
-}
 
+    private static final class OcclusionCache {
+        private final Map<BlockEntity, Boolean> results = new IdentityHashMap<>();
+        private Level level;
+        private long gameTime = Long.MIN_VALUE;
+
+        private void beginTick(Level level, long gameTime) {
+            if (this.level != level || this.gameTime != gameTime) {
+                this.results.clear();
+                this.level = level;
+                this.gameTime = gameTime;
+            }
+        }
+    }
+}

@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class MobOcclusionCheck {
     private static final double[] EDGE_SAMPLE_POINTS = {0.15, 0.85};
-    private static final long MAX_RESULT_AGE_TICKS = 4;
+    private static final long MAX_RESULT_AGE_TICKS = 8;
     private static final long CACHE_PRUNE_INTERVAL_TICKS = 20;
     private static final long CACHE_ENTRY_MAX_IDLE_TICKS = 100;
     private static final double MOVEMENT_REFRESH_DISTANCE_SQUARED = 0.0625;

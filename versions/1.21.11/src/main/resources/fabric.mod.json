@@ -3,7 +3,7 @@
   "id": "pingmod",
   "version": "${version}",
   "name": "Ping Mod",
-  "description": "Hides fully enclosed blocks while preserving exposed sides, with spectator visibility.",
+  "description": "Hides fully enclosed blocks and block entities while preserving exposed sides, with spectator visibility.",
   "authors": ["naglaamagdy1988-tech"],
   "license": "CC0-1.0",
   "environment": "*",

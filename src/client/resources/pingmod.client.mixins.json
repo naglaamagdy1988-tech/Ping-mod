@@ -6,6 +6,7 @@
   "client": [
     "SectionCompilerMixin",
     "MobRenderMixin",
+    "BlockEntityRenderMixin",
     "accessor.OptionsSubScreenAccessor",
     "VideoSettingsScreenMixin"
   ],

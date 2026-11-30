@@ -4,7 +4,7 @@ A Java Fabric client mod for Minecraft 26.3.
 
 ## Covered block visibility
 
-During chunk rendering, a block model is omitted only when full solid blocks enclose it on all six sides. If any side is open, the block remains visible from that side. Glass and other non-solid blocks do not count as covers. This block optimization also works in spectator mode. Mobs fully hidden behind solid blocks are skipped in normal play and remain visible in spectator mode.
+During chunk rendering, a block model is omitted only when full solid blocks enclose it on all six sides. If any side is open, the block remains visible from that side. Glass and other non-solid blocks do not count as covers. This block optimization also works in spectator mode. Fully enclosed block entities, including monster spawners and Trial Chamber spawners, are also skipped. Mobs fully hidden behind solid blocks are skipped in normal play and remain visible in spectator mode.
 
 Open **Options → Video Settings** and use **Hide covered blocks: ON/OFF** to change the setting. The choice is saved in `config/pingmod.properties`.
 
@@ -19,11 +19,11 @@ Minecraft retains the actual block data; the chunk cache stores only temporary b
 
 On Windows, run `gradlew.bat build`. On macOS/Linux, run `./gradlew build`.
 
-The built mod jar will be `build/libs/ping-mod-26.3-1.4.5.jar`.
+The built mod jar will be `build/libs/ping-mod-26.3-1.5.0.jar`.
 
 ## Project details
 
-- Mod version: 1.4.5
+- Mod version: 1.5.0
 
 - Mod ID: `pingmod`
 - Minecraft: 26.3

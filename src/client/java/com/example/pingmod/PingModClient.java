@@ -21,7 +21,8 @@ public class PingModClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean hasPlayer = client.player != null;
             boolean spectator = hasPlayer && client.player.isSpectator();
-            VisibilityConfig.updateRenderContext(hasPlayer, spectator);
+            int playerSectionMinY = hasPlayer ? (client.player.getBlockY() >> 4) << 4 : 0;
+            VisibilityConfig.updateRenderContext(hasPlayer, spectator, playerSectionMinY);
             if (!hasPlayer) {
                 MobOcclusionCheck.clearCache();
             }

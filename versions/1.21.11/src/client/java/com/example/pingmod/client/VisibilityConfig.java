@@ -27,8 +27,9 @@ public final class VisibilityConfig {
 
     private static volatile boolean enabled = true;
     private static volatile boolean shouldFilterCoveredBlocks;
-    private static boolean playerPresent;
-    private static boolean spectator;
+    private static volatile boolean playerPresent;
+    private static volatile boolean spectator;
+    private static volatile int playerSectionMinY;
     private static Path configPath;
 
     private VisibilityConfig() {
@@ -78,9 +79,18 @@ public final class VisibilityConfig {
         return shouldFilterCoveredBlocks && playerPresent && !spectator;
     }
 
-    public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
+    public static boolean shouldFilterLowerSections() {
+        return shouldFilterCoveredBlocks && playerPresent && !spectator;
+    }
+
+    public static boolean shouldHideSectionBelowPlayer(int sectionMinY) {
+        return shouldFilterLowerSections() && sectionMinY < playerSectionMinY;
+    }
+
+    public static void updateRenderContext(boolean hasPlayer, boolean isSpectator, int sectionMinY) {
         playerPresent = hasPlayer;
         spectator = isSpectator;
+        playerSectionMinY = sectionMinY;
         updateRenderFlag();
     }
 

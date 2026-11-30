@@ -21,11 +21,11 @@ Minecraft retains the actual block data; the chunk cache stores only temporary b
 
 On Windows, run `gradlew.bat build`. On macOS/Linux, run `./gradlew build`.
 
-The built mod jar will be `build/libs/ping-mod-26.3-1.6.0.jar`.
+The built mod jar will be `build/libs/ping-mod-26.3-1.6.1.jar`.
 
 ## Project details
 
-- Mod version: 1.6.0
+- Mod version: 1.6.1
 
 - Mod ID: `pingmod`
 - Minecraft: 26.3

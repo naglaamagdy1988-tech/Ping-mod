@@ -1,7 +1,6 @@
 package com.example.pingmod.client;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 
 /** Builds a reusable per-frame list so lower sections can be skipped without rebuilding chunk meshes. */
@@ -12,11 +11,11 @@ public final class SectionVisibilityFilter {
     private SectionVisibilityFilter() {
     }
 
-    public static ObjectIterator<SectionRenderDispatcher.RenderSection> iterator(
+    public static ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections(
         ObjectArrayList<SectionRenderDispatcher.RenderSection> sections
     ) {
         if (!VisibilityConfig.shouldFilterLowerSections()) {
-            return sections.iterator();
+            return sections;
         }
 
         ObjectArrayList<SectionRenderDispatcher.RenderSection> filtered = FILTERED_SECTIONS.get();
@@ -27,6 +26,6 @@ public final class SectionVisibilityFilter {
                 filtered.add(section);
             }
         }
-        return filtered.iterator();
+        return filtered;
     }
 }

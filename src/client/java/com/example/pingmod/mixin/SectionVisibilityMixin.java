@@ -2,7 +2,6 @@ package com.example.pingmod.mixin;
 
 import com.example.pingmod.client.SectionVisibilityFilter;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,13 +13,13 @@ abstract class SectionVisibilityMixin {
     @Redirect(
         method = "extractSectionDrawGroups",
         at = @At(
-            value = "INVOKE",
-            target = "Lit/unimi/dsi/fastutil/objects/ObjectArrayList;iterator()Lit/unimi/dsi/fastutil/objects/ObjectIterator;"
+            value = "FIELD",
+            target = "Lnet/minecraft/client/renderer/LevelRenderer;visibleSections:Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"
         )
     )
-    private ObjectIterator<SectionRenderDispatcher.RenderSection> pingmod$skipLowerSections(
-        ObjectArrayList<SectionRenderDispatcher.RenderSection> sections
+    private ObjectArrayList<SectionRenderDispatcher.RenderSection> pingmod$skipLowerSections(
+        LevelRenderer renderer
     ) {
-        return SectionVisibilityFilter.iterator(sections);
+        return SectionVisibilityFilter.visibleSections(renderer.visibleSections());
     }
 }

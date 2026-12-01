@@ -11,7 +11,7 @@ import java.util.Properties;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 
 public final class ParticleCullingConfig {
     private static final String ENABLED_KEY = "cull-distant-particles";
@@ -57,9 +57,19 @@ public final class ParticleCullingConfig {
             return false;
         }
 
-        Vec3 referencePosition = client.player.position();
-        Vec3 particleCenter = particle.getBoundingBox().getCenter();
-        return particleCenter.distanceToSqr(referencePosition) > MAX_RENDER_DISTANCE_SQUARED;
+        AABB bounds = particle.getBoundingBox();
+        double playerX = client.player.getX();
+        double playerY = client.player.getY();
+        double playerZ = client.player.getZ();
+
+        double dx = playerX < bounds.minX ? bounds.minX - playerX
+            : playerX > bounds.maxX ? playerX - bounds.maxX : 0.0;
+        double dy = playerY < bounds.minY ? bounds.minY - playerY
+            : playerY > bounds.maxY ? playerY - bounds.maxY : 0.0;
+        double dz = playerZ < bounds.minZ ? bounds.minZ - playerZ
+            : playerZ > bounds.maxZ ? playerZ - bounds.maxZ : 0.0;
+
+        return dx * dx + dy * dy + dz * dz > MAX_RENDER_DISTANCE_SQUARED;
     }
 
     private static void save() {

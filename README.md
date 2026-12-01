@@ -2,6 +2,12 @@
 
 A Java Fabric client mod for Minecraft 26.3.
 
+## Graphics API support
+
+Minecraft 26.3 includes its own experimental Vulkan renderer alongside OpenGL. Ping Mod uses Minecraft's rendering APIs and does not ship a separate renderer or replace either graphics backend. On 26.3, choose **Options → Video Settings → Graphics API** and select **Prefer Vulkan (Experimental)** or **Prefer OpenGL**; Ping Mod's visibility and particle-culling features are intended to work with either backend. The mod does not force a graphics API. Compatibility should still be checked in-game on both settings before treating Vulkan support as fully verified.
+
+The separate Minecraft 1.21.11 project remains OpenGL-only; it does not add Vulkan support or Vulkan-specific dependencies.
+
 ## Rendering optimizations
 
 During chunk rendering, a block model is omitted only when full solid blocks enclose it on all six sides. If any side is open, the block remains visible from that side. Glass and other non-solid blocks do not count as covers. This block optimization also works in spectator mode. Fully enclosed block entities are skipped, and mobs fully hidden behind solid blocks are skipped in normal play while remaining visible in spectator mode.

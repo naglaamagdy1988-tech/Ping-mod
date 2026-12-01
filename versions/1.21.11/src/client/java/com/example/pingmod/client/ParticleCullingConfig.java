@@ -9,7 +9,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.world.phys.Vec3;
@@ -52,14 +51,15 @@ public final class ParticleCullingConfig {
         save();
     }
 
-    public static boolean shouldCull(SingleQuadParticle particle, Camera camera) {
-        if (!enabled) {
+    public static boolean shouldCull(SingleQuadParticle particle) {
+        Minecraft client = Minecraft.getInstance();
+        if (!enabled || client.player == null) {
             return false;
         }
 
-        Vec3 cameraPosition = camera.getPosition();
+        Vec3 referencePosition = client.player.position();
         Vec3 particleCenter = particle.getBoundingBox().getCenter();
-        return particleCenter.distanceToSqr(cameraPosition) > MAX_RENDER_DISTANCE_SQUARED;
+        return particleCenter.distanceToSqr(referencePosition) > MAX_RENDER_DISTANCE_SQUARED;
     }
 
     private static void save() {

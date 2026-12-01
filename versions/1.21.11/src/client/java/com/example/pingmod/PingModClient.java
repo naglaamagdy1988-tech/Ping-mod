@@ -2,6 +2,7 @@ package com.example.pingmod;
 
 import com.example.pingmod.client.CoveredBlocksScreen;
 import com.example.pingmod.client.MobOcclusionCheck;
+import com.example.pingmod.client.ParticleCullingConfig;
 import com.example.pingmod.client.VisibilityConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,18 +18,20 @@ import net.minecraft.network.chat.Component;
 public final class PingModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        VisibilityConfig.load(Minecraft.getInstance());
+        Minecraft client = Minecraft.getInstance();
+        VisibilityConfig.load(client);
+        ParticleCullingConfig.load(client);
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean hasPlayer = client.player != null;
-            boolean spectator = hasPlayer && client.player.isSpectator();
+        ClientTickEvents.END_CLIENT_TICK.register(clientInstance -> {
+            boolean hasPlayer = clientInstance.player != null;
+            boolean spectator = hasPlayer && clientInstance.player.isSpectator();
             VisibilityConfig.updateRenderContext(hasPlayer, spectator);
             if (!hasPlayer) {
                 MobOcclusionCheck.clearCache();
             }
         });
 
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+        ScreenEvents.AFTER_INIT.register((clientInstance, screen, scaledWidth, scaledHeight) -> {
             if (!(screen instanceof TitleScreen)) {
                 return;
             }
@@ -63,7 +66,7 @@ public final class PingModClient implements ClientModInitializer {
 
             Screens.getButtons(screen).add(
                 Button.builder(Component.translatable("options.pingmod.titleScreenButton"),
-                    button -> client.setScreen(new CoveredBlocksScreen(screen)))
+                    button -> clientInstance.setScreen(new CoveredBlocksScreen(screen)))
                     .bounds(centerX - 27, buttonY, 56, optionsButton.getHeight())
                     .build()
             );

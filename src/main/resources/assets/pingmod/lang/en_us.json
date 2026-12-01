@@ -9,5 +9,9 @@
   "options.pingmod.menuDescription2": "Targets visible around a side stay visible.",
   "options.pingmod.spectatorDescription": "Covered blocks stay optimized; mobs stay visible.",
   "options.pingmod.hideCoveredBlocks.on": "Hide covered blocks & mobs: ON",
-  "options.pingmod.hideCoveredBlocks.off": "Hide covered blocks & mobs: OFF"
+  "options.pingmod.hideCoveredBlocks.off": "Hide covered blocks & mobs: OFF",
+  "options.pingmod.particleCulling": "Cull distant particles",
+  "options.pingmod.particleCulling.tooltip": "Skip rendering single-quad particles more than 96 blocks away. Particle simulation continues.",
+  "options.pingmod.particleCulling.on": "Cull distant particles: ON",
+  "options.pingmod.particleCulling.off": "Cull distant particles: OFF"
 }

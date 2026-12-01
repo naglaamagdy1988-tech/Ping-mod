@@ -117,10 +117,16 @@ public final class VisibilityConfig {
             cache.hasCurrentPos = true;
             cache.visibilityCheckDone = false;
         }
-        if (cache.active && cache.region == region && cache.contains(pos)) {
-            int index = cache.index(pos);
-            if (cache.generations[index] == cache.generation) {
-                return cache.states[index];
+        if (cache.active && cache.region == region) {
+            int index = cache.indexOrMinusOne(pos);
+            if (index >= 0) {
+                if (cache.generations[index] == cache.generation) {
+                    return cache.states[index];
+                }
+                BlockState state = region.getBlockState(pos);
+                cache.states[index] = state;
+                cache.generations[index] = cache.generation;
+                return state;
             }
         }
 
@@ -180,15 +186,17 @@ public final class VisibilityConfig {
     }
 
     private static BlockState getNeighborState(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
-        if (cache.active && cache.region == level && cache.contains(pos)) {
-            int index = cache.index(pos);
-            if (cache.generations[index] == cache.generation) {
-                return cache.states[index];
+        if (cache.active && cache.region == level) {
+            int index = cache.indexOrMinusOne(pos);
+            if (index >= 0) {
+                if (cache.generations[index] == cache.generation) {
+                    return cache.states[index];
+                }
+                BlockState state = level.getBlockState(pos);
+                cache.states[index] = state;
+                cache.generations[index] = cache.generation;
+                return state;
             }
-            BlockState state = level.getBlockState(pos);
-            cache.states[index] = state;
-            cache.generations[index] = cache.generation;
-            return state;
         }
         return level.getBlockState(pos);
     }
@@ -248,6 +256,8 @@ public final class VisibilityConfig {
         private void begin(RenderSectionRegion region, SectionPos sectionPos, boolean active) {
             this.region = region;
             this.active = active;
+            this.hasCurrentPos = false;
+            this.visibilityCheckDone = false;
             if (!active) {
                 return;
             }
@@ -265,19 +275,17 @@ public final class VisibilityConfig {
         private void end() {
             active = false;
             region = null;
+            hasCurrentPos = false;
+            visibilityCheckDone = false;
         }
 
-        private boolean contains(BlockPos pos) {
+        private int indexOrMinusOne(BlockPos pos) {
             int x = pos.getX() - minX;
             int y = pos.getY() - minY;
             int z = pos.getZ() - minZ;
-            return (x | y | z) >= 0 && x < 16 && y < 16 && z < 16;
-        }
-
-        private int index(BlockPos pos) {
-            int x = pos.getX() - minX;
-            int y = pos.getY() - minY;
-            int z = pos.getZ() - minZ;
+            if ((x | y | z) < 0 || x >= 16 || y >= 16 || z >= 16) {
+                return -1;
+            }
             return (y << 8) | (z << 4) | x;
         }
     }

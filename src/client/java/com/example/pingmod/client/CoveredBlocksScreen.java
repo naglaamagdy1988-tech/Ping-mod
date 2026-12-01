@@ -30,6 +30,15 @@ public final class CoveredBlocksScreen extends Screen {
         );
 
         this.addRenderableWidget(
+            Button.builder(this.particleToggleLabel(), button -> {
+                ParticleCullingConfig.setEnabled(!ParticleCullingConfig.isEnabled());
+                button.setMessage(this.particleToggleLabel());
+            })
+                .bounds(centerX - buttonWidth / 2, panelTop() + 106, buttonWidth, 22)
+                .build()
+        );
+
+        this.addRenderableWidget(
             Button.builder(Component.translatable("gui.done"),
                 button -> Minecraft.getInstance().gui.setScreen(this.parent))
                 .bounds(centerX - buttonWidth / 2, doneButtonY(), buttonWidth, 20)
@@ -61,7 +70,7 @@ public final class CoveredBlocksScreen extends Screen {
             centerX, top + 56, 0xFFCFD5DF);
         graphics.centeredText(this.font,
             Component.translatable("options.pingmod.spectatorDescription"),
-            centerX, top + 113, 0xFF91DABD);
+            centerX, top + 137, 0xFF91DABD);
     }
 
     private int panelWidth() {
@@ -69,15 +78,23 @@ public final class CoveredBlocksScreen extends Screen {
     }
 
     private int panelTop() {
-        return Math.max(56, (this.height - 170) / 2 + 12);
+        return Math.max(48, (this.height - 190) / 2 + 12);
     }
 
     private int panelBottom() {
-        return Math.min(this.height - 20, panelTop() + 170);
+        return Math.min(this.height - 16, panelTop() + 190);
     }
 
     private int doneButtonY() {
-        return Math.min(this.height - 44, panelTop() + 138);
+        return Math.min(this.height - 38, panelTop() + 158);
+    }
+
+    private Component particleToggleLabel() {
+        return Component.translatable(
+            ParticleCullingConfig.isEnabled()
+                ? "options.pingmod.particleCulling.on"
+                : "options.pingmod.particleCulling.off"
+        );
     }
 
     private Component toggleLabel() {

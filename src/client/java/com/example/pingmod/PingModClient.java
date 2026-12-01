@@ -2,11 +2,13 @@ package com.example.pingmod;
 
 import com.example.pingmod.client.CoveredBlocksScreen;
 import com.example.pingmod.client.MobOcclusionCheck;
+import com.example.pingmod.client.ParticleCullingConfig;
 import com.example.pingmod.client.VisibilityConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -16,18 +18,20 @@ import net.minecraft.network.chat.Component;
 public class PingModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        VisibilityConfig.load(net.minecraft.client.Minecraft.getInstance());
+        Minecraft client = Minecraft.getInstance();
+        VisibilityConfig.load(client);
+        ParticleCullingConfig.load(client);
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean hasPlayer = client.player != null;
-            boolean spectator = hasPlayer && client.player.isSpectator();
+        ClientTickEvents.END_CLIENT_TICK.register(clientInstance -> {
+            boolean hasPlayer = clientInstance.player != null;
+            boolean spectator = hasPlayer && clientInstance.player.isSpectator();
             VisibilityConfig.updateRenderContext(hasPlayer, spectator);
             if (!hasPlayer) {
                 MobOcclusionCheck.clearCache();
             }
         });
 
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+        ScreenEvents.AFTER_INIT.register((clientInstance, screen, scaledWidth, scaledHeight) -> {
             if (!(screen instanceof TitleScreen)) {
                 return;
             }
@@ -55,16 +59,14 @@ public class PingModClient implements ClientModInitializer {
 
             int centerX = scaledWidth / 2;
             int buttonY = optionsButton.getY();
-
             optionsButton.setWidth(70);
             optionsButton.setX(centerX - 100);
-
             quitButton.setWidth(68);
             quitButton.setX(centerX + 32);
 
             Screens.getWidgets(screen).add(
                 Button.builder(Component.translatable("options.pingmod.titleScreenButton"),
-                    button -> client.gui.setScreen(new CoveredBlocksScreen(screen)))
+                    button -> clientInstance.gui.setScreen(new CoveredBlocksScreen(screen)))
                     .bounds(centerX - 27, buttonY, 56, optionsButton.getHeight())
                     .build()
             );

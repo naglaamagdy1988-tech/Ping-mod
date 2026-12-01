@@ -2,15 +2,19 @@
 
 A Java Fabric client mod for Minecraft 26.3.
 
-## Covered block visibility
+## Rendering optimizations
 
-During chunk rendering, a block model is omitted only when full solid blocks enclose it on all six sides. If any side is open, the block remains visible from that side. Glass and other non-solid blocks do not count as covers. This block optimization also works in spectator mode. Fully enclosed block entities, including monster spawners and Trial Chamber spawners, are also skipped. Mobs fully hidden behind solid blocks are skipped in normal play and remain visible in spectator mode.
+During chunk rendering, a block model is omitted only when full solid blocks enclose it on all six sides. If any side is open, the block remains visible from that side. Glass and other non-solid blocks do not count as covers. This block optimization also works in spectator mode. Fully enclosed block entities are skipped, and mobs fully hidden behind solid blocks are skipped in normal play while remaining visible in spectator mode.
 
-Open **Options → Video Settings** and use **Hide covered blocks: ON/OFF** to change the setting. The choice is saved in `config/pingmod.properties`.
+**Particle culling:** single-quad particles more than 96 blocks from the camera are skipped during render-state extraction. Particle ticking and simulation continue, so distant effects are not frozen or deleted. Vanilla frustum culling still applies. The option can be toggled in Ping Mod's settings or Sodium's mod options when Sodium is installed. It is enabled by default and stored separately in `config/pingmod-particles.properties`.
 
-Minecraft retains the actual block data; the chunk cache stores only temporary block-state reads. If a visibility check fails, the mod falls back to rendering normally. Settings are written through a temporary file with a backup copy.
+The covered-block setting remains available in **Options → Video Settings** and is saved in `config/pingmod.properties`.
 
-Performance work reuses block-state reads during each section build, skips duplicate block-occlusion checks, and reuses block-entity visibility results within a game tick. Version 1.6.6 adds a small optimization to reduce repeated block-state cache lookups during section compilation.
+## Performance work
+
+The section compiler reuses block-state reads within each section build and avoids repeated cache-index calculations. Visibility checks are reused for the current block, block-entity visibility is cached within a game tick, and mob occlusion results are cached with age and movement invalidation. The 1.7.0 release adds configurable distant-particle render culling without changing particle simulation.
+
+All optimizations retain normal rendering as a fallback if visibility checks fail. Performance impact varies by scene and hardware; FPS improvements must be measured in-game rather than assumed.
 
 ## Requirements
 
@@ -21,12 +25,11 @@ Performance work reuses block-state reads during each section build, skips dupli
 
 On Windows, run `gradlew.bat build`. On macOS/Linux, run `./gradlew build`.
 
-The built mod jar will be `build/libs/ping-mod-26.3-1.6.6.jar`.
+The built mod jar will be `build/libs/ping-mod-26.3-1.7.0.jar`.
 
 ## Project details
 
-- Mod version: 1.6.6
-
+- Mod version: 1.7.0
 - Mod ID: `pingmod`
 - Minecraft: 26.3
 - Fabric Loader: 0.20.1

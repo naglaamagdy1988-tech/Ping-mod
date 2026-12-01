@@ -84,9 +84,9 @@ public final class CoveredBlocksScreen extends Screen {
         Component line2 = Component.literal(this.selectedSetting == 0
             ? "Open sides remain visible. Spectator mode is supported."
             : "Particle simulation continues normally.");
-        graphics.centeredText(this.font, heading, cx, top + 158, 0xFFFFFFFF);
-        graphics.centeredText(this.font, line1, cx, top + 188, 0xFFE5E5E5);
-        graphics.centeredText(this.font, line2, cx, top + 207, 0xFFE5E5E5);
+        graphics.drawCenteredString(this.font, heading, cx, top + 158, 0xFFFFFFFF);
+        graphics.drawCenteredString(this.font, line1, cx, top + 188, 0xFFE5E5E5);
+        graphics.drawCenteredString(this.font, line2, cx, top + 207, 0xFFE5E5E5);
     }
 
     private void drawControl(GuiGraphics graphics, int x, int y, int width, int height,
@@ -95,7 +95,7 @@ public final class CoveredBlocksScreen extends Screen {
         int color = index == 2 ? (hovered ? 0xFF383838 : 0xFF292929)
             : (hovered ? 0xFFFF5555 : 0xFFFF3535);
         roundedPanel(graphics, x, y, width, height, color);
-        graphics.centeredText(this.font, label, x + width / 2, y + (height - 8) / 2, 0xFFFFFFFF);
+        graphics.drawCenteredString(this.font, label, x + width / 2, y + (height - 8) / 2, 0xFFFFFFFF);
     }
 
     private static void roundedPanel(GuiGraphics graphics,

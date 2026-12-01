@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 
 public final class CoveredBlocksScreen extends Screen {
     private final Screen parent;
+    private int selectedSetting;
 
     public CoveredBlocksScreen(Screen parent) {
         super(Component.translatable("options.pingmod.menuTitle"));
@@ -16,92 +17,75 @@ public final class CoveredBlocksScreen extends Screen {
 
     @Override
     protected void init() {
-        int centerX = this.width / 2;
-        int buttonWidth = Math.min(250, panelWidth() - 40);
+        int left = this.width / 2 - 270;
+        int buttonWidth = Math.min(330, this.width / 2 - 40);
+        int top = Math.max(48, (this.height - 150) / 2);
 
-        this.addRenderableWidget(
-            Button.builder(this.toggleLabel(), button -> {
-                VisibilityConfig.setEnabled(!VisibilityConfig.isEnabled());
-                Minecraft.getInstance().options.save();
-                button.setMessage(this.toggleLabel());
-            })
-                .bounds(centerX - buttonWidth / 2, panelTop() + 78, buttonWidth, 22)
-                .build()
-        );
+        this.addRenderableWidget(Button.builder(this.toggleLabel(), button -> {
+            this.selectedSetting = 0;
+            VisibilityConfig.setEnabled(!VisibilityConfig.isEnabled());
+            Minecraft.getInstance().options.save();
+            button.setMessage(this.toggleLabel());
+        }).bounds(left, top, buttonWidth, 28).build());
 
-        this.addRenderableWidget(
-            Button.builder(this.particleToggleLabel(), button -> {
-                ParticleCullingConfig.setEnabled(!ParticleCullingConfig.isEnabled());
-                button.setMessage(this.particleToggleLabel());
-            })
-                .bounds(centerX - buttonWidth / 2, panelTop() + 106, buttonWidth, 22)
-                .build()
-        );
+        this.addRenderableWidget(Button.builder(this.particleToggleLabel(), button -> {
+            this.selectedSetting = 1;
+            ParticleCullingConfig.setEnabled(!ParticleCullingConfig.isEnabled());
+            button.setMessage(this.particleToggleLabel());
+        }).bounds(left, top + 42, buttonWidth, 28).build());
 
-        this.addRenderableWidget(
-            Button.builder(Component.translatable("gui.done"),
-                button -> Minecraft.getInstance().gui.setScreen(this.parent))
-                .bounds(centerX - buttonWidth / 2, doneButtonY(), buttonWidth, 20)
-                .build()
-        );
+        this.addRenderableWidget(Button.builder(Component.translatable("gui.done"),
+            button -> Minecraft.getInstance().gui.setScreen(this.parent))
+            .bounds(left, Math.min(this.height - 36, top + 100), buttonWidth, 24).build());
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        int centerX = this.width / 2;
-        int left = centerX - panelWidth() / 2;
-        int top = panelTop();
-        int bottom = panelBottom();
+        int left = this.width / 2 - 290;
+        int top = Math.max(36, (this.height - 300) / 2);
+        int right = this.width / 2 + 18;
+        int panelW = Math.min(260, this.width / 2 - 42);
 
-        graphics.fill(left, top, left + panelWidth(), bottom, 0xE00D1016);
-        graphics.fill(left + 2, top + 2, left + panelWidth() - 2, bottom - 2, 0xE01B1F28);
-        graphics.fill(left + 2, top + 2, left + panelWidth() - 2, top + 5, 0xFF72DDB8);
+        // Rounded charcoal panels, built from inset horizontal bands.
+        roundedPanel(graphics, left - 12, top - 12, Math.min(360, this.width / 2 - 20), 190, 0xB8202020);
+        roundedPanel(graphics, right, top - 12, panelW, 126, 0xD0101010);
+        roundedPanel(graphics, right, top + 126, panelW, 162, 0xD0181818);
+
+        // Red preview tile and simple Ping Mod mark.
+        roundedPanel(graphics, right + 18, top + 6, panelW - 36, 88, 0xFFFF3535);
+        graphics.centeredText(this.font, Component.literal("PING MOD"), right + panelW / 2, top + 42, 0xFFFFFFFF);
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        graphics.centeredText(this.font,
-            Component.translatable("options.pingmod.renderingDescription"),
-            centerX, top + 19, 0xFFFFFFFF);
-        graphics.centeredText(this.font,
-            Component.translatable("options.pingmod.menuDescription1"),
-            centerX, top + 43, 0xFFCFD5DF);
-        graphics.centeredText(this.font,
-            Component.translatable("options.pingmod.menuDescription2"),
-            centerX, top + 56, 0xFFCFD5DF);
-        graphics.centeredText(this.font,
-            Component.translatable("options.pingmod.spectatorDescription"),
-            centerX, top + 137, 0xFF91DABD);
+        Component heading = Component.literal(this.selectedSetting == 0 ? "COVERED BLOCKS & MOBS" : "DISTANT PARTICLES");
+        Component line1 = Component.literal(this.selectedSetting == 0
+            ? "Hides fully enclosed blocks and hidden mobs."
+            : "Skips rendering single-quad particles beyond 96 blocks.");
+        Component line2 = Component.literal(this.selectedSetting == 0
+            ? "Open sides remain visible. Spectator mode is supported."
+            : "Particle simulation continues normally.");
+        graphics.centeredText(this.font, heading, right + panelW / 2, top + 148, 0xFFFFFFFF);
+        graphics.centeredText(this.font, line1, right + panelW / 2, top + 180, 0xFFE5E5E5);
+        graphics.centeredText(this.font, line2, right + panelW / 2, top + 198, 0xFFE5E5E5);
     }
 
-    private int panelWidth() {
-        return Math.min(360, this.width - 24);
-    }
-
-    private int panelTop() {
-        return Math.max(48, (this.height - 190) / 2 + 12);
-    }
-
-    private int panelBottom() {
-        return Math.min(this.height - 16, panelTop() + 190);
-    }
-
-    private int doneButtonY() {
-        return Math.min(this.height - 38, panelTop() + 158);
+    private static void roundedPanel(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        int radius = 9;
+        for (int row = 0; row < radius; row++) {
+            int inset = radius - row;
+            graphics.fill(x + inset, y + row, x + width - inset, y + row + 1, color);
+            graphics.fill(x + inset, y + height - row - 1, x + width - inset, y + height - row, color);
+        }
+        graphics.fill(x, y + radius, x + width, y + height - radius, color);
     }
 
     private Component particleToggleLabel() {
-        return Component.translatable(
-            ParticleCullingConfig.isEnabled()
-                ? "options.pingmod.particleCulling.on"
-                : "options.pingmod.particleCulling.off"
-        );
+        return Component.translatable(ParticleCullingConfig.isEnabled()
+            ? "options.pingmod.particleCulling.on" : "options.pingmod.particleCulling.off");
     }
 
     private Component toggleLabel() {
-        return Component.translatable(
-            VisibilityConfig.isEnabled()
-                ? "options.pingmod.hideCoveredBlocks.on"
-                : "options.pingmod.hideCoveredBlocks.off"
-        );
+        return Component.translatable(VisibilityConfig.isEnabled()
+            ? "options.pingmod.hideCoveredBlocks.on" : "options.pingmod.hideCoveredBlocks.off");
     }
 }

@@ -10,7 +10,7 @@ Open **Options → Video Settings** and use **Hide covered blocks: ON/OFF** to c
 
 Minecraft retains the actual block data; the chunk cache stores only temporary block-state reads. If a visibility check fails, the mod falls back to rendering normally. Settings are written through a temporary file with a backup copy.
 
-Performance work reuses block-state reads during each section build, skips duplicate block-occlusion checks, and reuses block-entity visibility results within a game tick.
+Performance work reuses block-state reads during each section build, skips duplicate block-occlusion checks, and reuses block-entity visibility results within a game tick. Version 1.6.6 adds a small optimization to reduce repeated block-state cache lookups during section compilation.
 
 ## Requirements
 
@@ -21,11 +21,11 @@ Performance work reuses block-state reads during each section build, skips dupli
 
 On Windows, run `gradlew.bat build`. On macOS/Linux, run `./gradlew build`.
 
-The built mod jar will be `build/libs/ping-mod-26.3-1.6.5.jar`.
+The built mod jar will be `build/libs/ping-mod-26.3-1.6.6.jar`.
 
 ## Project details
 
-- Mod version: 1.6.5
+- Mod version: 1.6.6
 
 - Mod ID: `pingmod`
 - Minecraft: 26.3

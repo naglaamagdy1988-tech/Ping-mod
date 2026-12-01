@@ -2,7 +2,7 @@ name: Build mod
 
 on:
   push:
-    branches: [main]
+    branches: [main, "perf/**"]
   workflow_dispatch:
 
 permissions:

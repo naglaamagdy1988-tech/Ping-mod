@@ -1,5 +1,6 @@
 package com.example.pingmod;
 
+import com.example.pingmod.client.AdaptiveMemoryConfig;
 import com.example.pingmod.client.AdaptiveMemoryManager;
 import com.example.pingmod.client.BlockEntityOcclusionCheck;
 import com.example.pingmod.client.CoveredBlocksScreen;
@@ -23,6 +24,7 @@ public final class PingModClient implements ClientModInitializer {
         Minecraft client = Minecraft.getInstance();
         VisibilityConfig.load(client);
         ParticleCullingConfig.load(client);
+        AdaptiveMemoryConfig.load(client);
         AdaptiveMemoryManager.load(client);
 
         ClientTickEvents.END_CLIENT_TICK.register(clientInstance -> {

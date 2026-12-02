@@ -84,6 +84,10 @@ public final class CoveredBlocksScreen extends Screen {
         graphics.drawCenteredString(this.font, line3, cx, top + 170, 0xFFE5E5E5);
     }
 
+    private void drawCenteredLine(GuiGraphics graphics, net.minecraft.util.FormattedCharSequence line, int x, int y, int color) {
+        graphics.drawCenteredString(this.font, line, x, y, color);
+    }
+
     private void drawControl(GuiGraphics graphics, int x, int y, int width, int height,
                              Component label, int mouseX, int mouseY, int index) {
         boolean hovered = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;

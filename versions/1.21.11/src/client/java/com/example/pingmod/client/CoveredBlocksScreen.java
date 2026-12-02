@@ -44,7 +44,7 @@ public final class CoveredBlocksScreen extends Screen {
             this.firstButtonY = panelY + Math.max(8, leftPanelHeight / 5);
             this.buttonHeight = Math.max(22, Math.min(34, leftPanelHeight / 4));
             this.secondButtonY = this.firstButtonY + this.buttonHeight + Math.max(8, leftPanelHeight / 7);
-            this.doneButtonY = panelY + panelHeight - this.buttonHeight - 8;
+            this.doneButtonY = panelY + leftPanelHeight - this.buttonHeight - 8;
             this.doneHeight = this.buttonHeight;
             this.buttonX = panelX + Math.max(8, panelWidth / 20);
             this.buttonWidth = Math.max(1, panelWidth - (this.buttonX - panelX) * 2);

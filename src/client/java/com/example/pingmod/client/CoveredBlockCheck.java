@@ -118,7 +118,7 @@ public final class CoveredBlockCheck {
     }
 
     private static BlockState getNeighborState(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
-        if (cache != null && cache.active && cache.region == level)
+        if (cache != null && cache.active && cache.region == level) {
             int index = cache.indexOrMinusOne(pos);
             if (index >= 0) {
                 if (cache.generations[index] == cache.generation) {

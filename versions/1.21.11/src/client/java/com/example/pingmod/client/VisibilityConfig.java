@@ -20,12 +20,18 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class VisibilityConfig {
     private static final String ENABLED_KEY = "hide-covered-blocks";
+    private static final String SECTION_CACHE_KEY = "section-render-cache";
+    private static final String SIX_FACE_KEY = "six-face-block-check";
+    private static final String BLOCK_ENTITY_KEY = "block-entity-culling";
+    private static final String MOB_KEY = "mob-occlusion";
     private static final ThreadLocal<BlockPos.MutableBlockPos> NEIGHBOR_POS =
         ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
     private static final ThreadLocal<CompileCache> COMPILE_CACHE = new ThreadLocal<>();
 
-    private static volatile boolean enabled = true;
-    private static volatile boolean shouldFilterCoveredBlocks;
+    private static volatile boolean sectionRenderCacheEnabled = true;
+    private static volatile boolean sixFaceBlockCheckEnabled = true;
+    private static volatile boolean blockEntityCullingEnabled = true;
+    private static volatile boolean mobOcclusionEnabled = true;
     private static volatile boolean playerPresent;
     private static volatile boolean spectator;
     private static Path configPath;
@@ -43,7 +49,7 @@ public final class VisibilityConfig {
         if (Files.exists(backupPath) && read(backupPath)) {
             PingMod.LOGGER.warn("Loaded Ping Mod settings from backup file.");
         } else {
-            enabled = true;
+            sectionRenderCacheEnabled = sixFaceBlockCheckEnabled = blockEntityCullingEnabled = mobOcclusionEnabled = true;
         }
         updateRenderFlag();
     }
@@ -56,7 +62,11 @@ public final class VisibilityConfig {
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(path)) {
             properties.load(input);
-            enabled = Boolean.parseBoolean(properties.getProperty(ENABLED_KEY, "true"));
+            boolean legacy = Boolean.parseBoolean(properties.getProperty(ENABLED_KEY, "true"));
+            sectionRenderCacheEnabled = Boolean.parseBoolean(properties.getProperty(SECTION_CACHE_KEY, Boolean.toString(legacy)));
+            sixFaceBlockCheckEnabled = Boolean.parseBoolean(properties.getProperty(SIX_FACE_KEY, Boolean.toString(legacy)));
+            blockEntityCullingEnabled = Boolean.parseBoolean(properties.getProperty(BLOCK_ENTITY_KEY, Boolean.toString(legacy)));
+            mobOcclusionEnabled = Boolean.parseBoolean(properties.getProperty(MOB_KEY, Boolean.toString(legacy)));
             updateRenderFlag();
             return true;
         } catch (IOException | IllegalArgumentException exception) {
@@ -65,16 +75,18 @@ public final class VisibilityConfig {
         }
     }
 
-    public static boolean isEnabled() {
-        return enabled;
-    }
+    public static boolean isEnabled() { return sixFaceBlockCheckEnabled; }
+    public static boolean isSectionRenderCacheEnabled() { return sectionRenderCacheEnabled; }
+    public static boolean isSixFaceBlockCheckEnabled() { return sixFaceBlockCheckEnabled; }
+    public static boolean isBlockEntityCullingEnabled() { return blockEntityCullingEnabled; }
+    public static boolean isMobOcclusionEnabled() { return mobOcclusionEnabled; }
 
     public static boolean shouldFilterCoveredBlocks() {
-        return shouldFilterCoveredBlocks;
+        return sixFaceBlockCheckEnabled;
     }
 
     public static boolean shouldFilterCoveredMobs() {
-        return shouldFilterCoveredBlocks && playerPresent && !spectator;
+        return mobOcclusionEnabled && playerPresent && !spectator;
     }
 
     public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
@@ -84,11 +96,8 @@ public final class VisibilityConfig {
     }
 
     public static void setEnabled(boolean value) {
-        if (enabled == value) {
-            return;
-        }
-
-        enabled = value;
+        if (sixFaceBlockCheckEnabled == value) return;
+        sixFaceBlockCheckEnabled = value;
         updateRenderFlag();
         Minecraft client = Minecraft.getInstance();
         if (client.levelRenderer != null) {
@@ -97,9 +106,12 @@ public final class VisibilityConfig {
         save();
     }
 
-    private static void updateRenderFlag() {
-        shouldFilterCoveredBlocks = enabled;
-    }
+    public static void setSectionRenderCacheEnabled(boolean value) { if (sectionRenderCacheEnabled != value) { sectionRenderCacheEnabled = value; save(); } }
+    public static void setSixFaceBlockCheckEnabled(boolean value) { setEnabled(value); }
+    public static void setBlockEntityCullingEnabled(boolean value) { if (blockEntityCullingEnabled != value) { blockEntityCullingEnabled = value; save(); } }
+    public static void setMobOcclusionEnabled(boolean value) { if (mobOcclusionEnabled != value) { mobOcclusionEnabled = value; save(); } }
+
+    private static void updateRenderFlag() { }
 
     public static void beginCompile(RenderSectionRegion region, SectionPos sectionPos, boolean active) {
         CompileCache cache = COMPILE_CACHE.get();
@@ -229,7 +241,10 @@ public final class VisibilityConfig {
 
         Path temporaryPath = configPath.resolveSibling(configPath.getFileName() + ".tmp");
         Properties properties = new Properties();
-        properties.setProperty(ENABLED_KEY, Boolean.toString(enabled));
+        properties.setProperty(SECTION_CACHE_KEY, Boolean.toString(sectionRenderCacheEnabled));
+        properties.setProperty(SIX_FACE_KEY, Boolean.toString(sixFaceBlockCheckEnabled));
+        properties.setProperty(BLOCK_ENTITY_KEY, Boolean.toString(blockEntityCullingEnabled));
+        properties.setProperty(MOB_KEY, Boolean.toString(mobOcclusionEnabled));
 
         try {
             Files.createDirectories(configPath.getParent());

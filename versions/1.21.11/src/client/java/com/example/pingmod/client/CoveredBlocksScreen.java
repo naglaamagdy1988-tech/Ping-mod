@@ -15,20 +15,61 @@ public final class CoveredBlocksScreen extends Screen {
         this.parent = parent;
     }
 
+    private int panelX, panelY, panelWidth, panelHeight;
+    private int leftWidth, rightX, rightWidth, buttonX, buttonWidth;
+    private int firstButtonY, secondButtonY, doneButtonY, buttonHeight, doneHeight;
+    private boolean stacked;
+
+    private void calculateLayout() {
+        // Screen width/height are already Minecraft's GUI-scaled dimensions.
+        // Fit the complete menu into that usable area instead of assuming a
+        // fixed 700x300 window exists at every GUI scale and resolution.
+        int margin = Math.max(6, Math.min(24, this.width / 30));
+        int availableWidth = Math.max(1, this.width - margin * 2);
+        int availableHeight = Math.max(1, this.height - margin * 2);
+        this.stacked = availableWidth < 620;
+        int desiredWidth = Math.min(700, availableWidth);
+        int desiredHeight = Math.min(this.stacked ? 430 : 300, availableHeight);
+        this.panelWidth = desiredWidth;
+        this.panelHeight = desiredHeight;
+        this.panelX = (this.width - panelWidth) / 2;
+        this.panelY = (this.height - panelHeight) / 2;
+
+        if (this.stacked) {
+            this.leftWidth = panelWidth;
+            this.rightX = panelX;
+            this.rightWidth = panelWidth;
+            int gap = Math.max(6, panelHeight / 45);
+            int leftPanelHeight = Math.max(1, (panelHeight - gap) * 46 / 100);
+            this.firstButtonY = panelY + Math.max(8, leftPanelHeight / 5);
+            this.buttonHeight = Math.max(22, Math.min(34, leftPanelHeight / 4));
+            this.secondButtonY = this.firstButtonY + this.buttonHeight + Math.max(8, leftPanelHeight / 7);
+            this.doneButtonY = panelY + panelHeight - this.buttonHeight - 8;
+            this.doneHeight = this.buttonHeight;
+            this.buttonX = panelX + Math.max(8, panelWidth / 20);
+            this.buttonWidth = Math.max(1, panelWidth - (this.buttonX - panelX) * 2);
+        } else {
+            this.leftWidth = (panelWidth - 18) / 2;
+            this.rightX = panelX + leftWidth + 18;
+            this.rightWidth = panelWidth - leftWidth - 18;
+            this.buttonX = panelX + 17;
+            this.buttonWidth = Math.max(1, leftWidth - 34);
+            this.buttonHeight = Math.max(24, Math.min(34, panelHeight / 9));
+            this.firstButtonY = panelY + panelHeight * 14 / 100;
+            this.secondButtonY = panelY + panelHeight * 32 / 100;
+            this.doneHeight = Math.max(22, Math.min(28, panelHeight / 10));
+            this.doneButtonY = panelY + panelHeight - this.doneHeight - 12;
+        }
+    }
+
     @Override
     protected void init() {
-        int layout = Math.min(700, this.width - 24);
-        int start = (this.width - layout) / 2;
-        int leftWidth = Math.min(350, layout / 2);
-        int top = Math.max(24, (this.height - 300) / 2);
-        int buttonWidth = leftWidth - 34;
-        int buttonX = start + 17;
-
+        this.calculateLayout();
         Button blocks = Button.builder(this.toggleLabel(), button -> {
             this.selectedSetting = 0;
             VisibilityConfig.setEnabled(!VisibilityConfig.isEnabled());
             button.setMessage(this.toggleLabel());
-        }).bounds(buttonX, top + 42, buttonWidth, 34).build();
+        }).bounds(buttonX, firstButtonY, buttonWidth, buttonHeight).build();
         blocks.setAlpha(0.0F);
         this.addRenderableWidget(blocks);
 
@@ -36,56 +77,55 @@ public final class CoveredBlocksScreen extends Screen {
             this.selectedSetting = 1;
             ParticleCullingConfig.setEnabled(!ParticleCullingConfig.isEnabled());
             button.setMessage(this.particleToggleLabel());
-        }).bounds(buttonX, top + 94, buttonWidth, 34).build();
+        }).bounds(buttonX, secondButtonY, buttonWidth, buttonHeight).build();
         particles.setAlpha(0.0F);
         this.addRenderableWidget(particles);
 
         Button done = Button.builder(Component.translatable("gui.done"),
             button -> Minecraft.getInstance().setScreen(this.parent))
-            .bounds(buttonX, top + 238, buttonWidth, 28).build();
+            .bounds(buttonX, doneButtonY, buttonWidth, doneHeight).build();
         done.setAlpha(0.0F);
         this.addRenderableWidget(done);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int layout = Math.min(700, this.width - 24);
-        int start = (this.width - layout) / 2;
-        int leftWidth = Math.min(350, layout / 2);
-        int rightX = start + leftWidth + 18;
-        int rightWidth = Math.max(180, layout - leftWidth - 18);
-        int top = Math.max(24, (this.height - 300) / 2);
-        int buttonX = start + 17;
-        int buttonWidth = leftWidth - 34;
-
-        roundedPanel(graphics, start, top, leftWidth, 286, 0xB8202020);
-        roundedPanel(graphics, rightX, top, rightWidth, 286, 0xD0181818);
+        this.calculateLayout();
+        roundedPanel(graphics, panelX, panelY, leftWidth, panelHeight, 0xB8202020);
+        if (!stacked) {
+            roundedPanel(graphics, rightX, panelY, rightWidth, panelHeight, 0xD0181818);
+        } else {
+            int gap = Math.max(6, panelHeight / 45);
+            int leftPanelHeight = Math.max(1, (panelHeight - gap) * 46 / 100);
+            roundedPanel(graphics, panelX, panelY + leftPanelHeight + gap,
+                panelWidth, panelHeight - leftPanelHeight - gap, 0xD0181818);
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        drawControl(graphics, buttonX, top + 42, buttonWidth, 34, this.toggleLabel(), mouseX, mouseY, 0);
-        drawControl(graphics, buttonX, top + 94, buttonWidth, 34, this.particleToggleLabel(), mouseX, mouseY, 1);
-        drawControl(graphics, buttonX, top + 238, buttonWidth, 28,
+        drawControl(graphics, buttonX, firstButtonY, buttonWidth, buttonHeight,
+            this.toggleLabel(), mouseX, mouseY, 0);
+        drawControl(graphics, buttonX, secondButtonY, buttonWidth, buttonHeight,
+            this.particleToggleLabel(), mouseX, mouseY, 1);
+        drawControl(graphics, buttonX, doneButtonY, buttonWidth, doneHeight,
             Component.translatable("gui.done"), mouseX, mouseY, 2);
 
+        int descriptionTop = stacked
+            ? panelY + Math.max(1, (panelHeight - Math.max(6, panelHeight / 45)) * 46 / 100) + Math.max(6, panelHeight / 45)
+            : panelY;
+        int descriptionHeight = panelY + panelHeight - descriptionTop;
         int cx = rightX + rightWidth / 2;
         Component heading = Component.literal(this.selectedSetting == 0 ? "SIX-FACE BLOCK CULLING" : "DISTANT PARTICLE CULLING");
-        Component line1 = Component.literal(this.selectedSetting == 0
-            ? "Hides a block only when all six neighboring sides"
-            : "Skips rendering supported single-quad particles");
-        Component line2 = Component.literal(this.selectedSetting == 0
-            ? "are covered by solid-rendering blocks."
-            : "when they are more than 96 blocks away.");
-        Component line3 = Component.literal(this.selectedSetting == 0
-            ? "If even one side is open, the block stays visible."
-            : "Particle simulation and ticking continue normally.");
-        graphics.drawCenteredString(this.font, heading, cx, top + 82, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font, line1, cx, top + 116, 0xFFE5E5E5);
-        graphics.drawCenteredString(this.font, line2, cx, top + 134, 0xFFE5E5E5);
-        graphics.drawCenteredString(this.font, line3, cx, top + 170, 0xFFE5E5E5);
-    }
-
-    private void drawCenteredLine(GuiGraphics graphics, net.minecraft.util.FormattedCharSequence line, int x, int y, int color) {
-        graphics.drawCenteredString(this.font, line, x, y, color);
+        Component body = Component.literal(this.selectedSetting == 0
+            ? "Hides a block only when all six neighboring sides are covered by solid-rendering blocks. If any side is open, it stays visible."
+            : "Skips rendering supported single-quad particles farther than 96 blocks. Particle simulation and ticking continue normally.");
+        int textTop = descriptionTop + Math.max(12, descriptionHeight / 4);
+        graphics.drawCenteredString(this.font, heading, cx, textTop, 0xFFFFFFFF);
+        int wrapWidth = Math.max(1, rightWidth - 24);
+        int lineY = textTop + this.font.lineHeight + 12;
+        for (net.minecraft.util.FormattedCharSequence line : this.font.split(body, wrapWidth)) {
+            graphics.drawCenteredString(this.font, line, cx, lineY, 0xFFE5E5E5);
+            lineY += this.font.lineHeight + 4;
+        }
     }
 
     private void drawControl(GuiGraphics graphics, int x, int y, int width, int height,
@@ -100,8 +140,6 @@ public final class CoveredBlocksScreen extends Screen {
     private static void roundedPanel(GuiGraphics graphics,
                                      int x, int y, int width, int height, int color) {
         int radius = Math.min(28, Math.min(width / 2, height / 2));
-        // Scanline approximation of a true circular quarter-arc, rather than
-        // the small diagonal chamfer used by the previous version.
         for (int row = 0; row < radius; row++) {
             double dy = radius - row - 0.5D;
             int inset = (int) Math.ceil(radius - Math.sqrt(radius * radius - dy * dy));

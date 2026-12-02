@@ -37,7 +37,7 @@ abstract class BlockEntityRenderMixin {
         BlockEntity blockEntity,
         CallbackInfoReturnable<BlockEntityRenderState> cir
     ) {
-        if (!VisibilityConfig.shouldFilterCoveredBlocks()) {
+        if (!VisibilityConfig.isBlockEntityCullingEnabled()) {
             return;
         }
         try {

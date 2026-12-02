@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.Level;
 
 public final class BlockEntityOcclusionCheck {
+    // This cache resets every tick; cap unusually dense single-tick scenes.
+    private static final int MAX_CACHE_ENTRIES_PER_TICK = 1024;
     private static final ThreadLocal<BlockPos.MutableBlockPos> NEIGHBOR_POS =
         ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
     private static final ThreadLocal<OcclusionCache> OCCLUSION_CACHE =
@@ -31,6 +33,9 @@ public final class BlockEntityOcclusionCheck {
         }
 
         boolean fullyOccluded = checkFullyOccluded(level, pos);
+        if (cache.results.size() >= MAX_CACHE_ENTRIES_PER_TICK) {
+            cache.results.clear();
+        }
         cache.results.put(blockEntity, fullyOccluded);
         return fullyOccluded;
     }

@@ -9,22 +9,38 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CoveredBlockCheck {
     private static final ThreadLocal<BlockPos.MutableBlockPos> NEIGHBOR_POS =
         ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
-    private static final ThreadLocal<CompileCache> COMPILE_CACHE =
-        ThreadLocal.withInitial(CompileCache::new);
+    private static final ThreadLocal<CompileCache> COMPILE_CACHE = new ThreadLocal<>();
 
     private CoveredBlockCheck() {
     }
 
     public static void beginCompile(RenderSectionRegion region, SectionPos sectionPos, boolean enabled) {
-        COMPILE_CACHE.get().begin(region, sectionPos, enabled);
+        CompileCache cache = COMPILE_CACHE.get();
+        if (!enabled) {
+            if (cache != null) {
+                cache.end();
+            }
+            return;
+        }
+        if (cache == null) {
+            cache = new CompileCache();
+            COMPILE_CACHE.set(cache);
+        }
+        cache.begin(region, sectionPos, true);
     }
 
     public static void endCompile() {
-        COMPILE_CACHE.get().end();
+        CompileCache cache = COMPILE_CACHE.get();
+        if (cache != null) {
+            cache.end();
+        }
     }
 
     public static BlockState getCompileBlockState(RenderSectionRegion region, BlockPos pos) {
         CompileCache cache = COMPILE_CACHE.get();
+        if (cache == null) {
+            return region.getBlockState(pos);
+        }
         if (cache.active) {
             cache.currentPos.set(pos.getX(), pos.getY(), pos.getZ());
             cache.hasCurrentPos = true;
@@ -50,12 +66,13 @@ public final class CoveredBlockCheck {
 
     public static boolean isCurrentBlockCovered() {
         CompileCache cache = COMPILE_CACHE.get();
-        return cache.active && cache.hasCurrentPos && cache.region != null && isFullyOccluded(cache.region, cache.currentPos);
+        return cache != null && cache.active && cache.hasCurrentPos
+            && cache.region != null && isFullyOccluded(cache.region, cache.currentPos);
     }
 
     public static boolean isFullyOccluded(BlockAndTintGetter level, BlockPos pos) {
         CompileCache cache = COMPILE_CACHE.get();
-        boolean isCurrentCompileBlock = cache.active
+        boolean isCurrentCompileBlock = cache != null && cache.active
             && cache.region == level
             && cache.hasCurrentPos
             && cache.currentPos.equals(pos);
@@ -101,7 +118,7 @@ public final class CoveredBlockCheck {
     }
 
     private static BlockState getNeighborState(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
-        if (cache.active && cache.region == level) {
+        if (cache != null && cache.active && cache.region == level)
             int index = cache.indexOrMinusOne(pos);
             if (index >= 0) {
                 if (cache.generations[index] == cache.generation) {

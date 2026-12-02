@@ -1,5 +1,6 @@
 package com.example.pingmod;
 
+import com.example.pingmod.client.AdaptiveMemoryManager;
 import com.example.pingmod.client.BlockEntityOcclusionCheck;
 import com.example.pingmod.client.CoveredBlocksScreen;
 import com.example.pingmod.client.MobOcclusionCheck;
@@ -24,6 +25,7 @@ public final class PingModClient implements ClientModInitializer {
         ParticleCullingConfig.load(client);
 
         ClientTickEvents.END_CLIENT_TICK.register(clientInstance -> {
+            AdaptiveMemoryManager.tick(clientInstance);
             boolean hasPlayer = clientInstance.player != null;
             boolean spectator = hasPlayer && clientInstance.player.isSpectator();
             VisibilityConfig.updateRenderContext(hasPlayer, spectator);

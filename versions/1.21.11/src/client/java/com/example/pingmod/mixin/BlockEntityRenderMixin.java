@@ -25,7 +25,7 @@ abstract class BlockEntityRenderMixin {
         ModelFeatureRenderer.CrumblingOverlay breakProgress,
         CallbackInfoReturnable<BlockEntityRenderState> cir
     ) {
-        if (!VisibilityConfig.shouldFilterCoveredBlocks()) {
+        if (!VisibilityConfig.isBlockEntityCullingEnabled()) {
             return;
         }
 

@@ -132,8 +132,6 @@ public final class CoveredBlocksScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font,
             Component.literal("BLOCK RENDER FIX"), panelX + leftWidth / 2, panelY + 12, 0xFFFF5555);
-        graphics.drawCenteredString(this.font,
-            Component.literal("OTHER CULLING"), panelX + leftWidth / 2, firstY + 2 * (rowHeight + rowGap) + rowHeight + 4, 0xFFFFAAAA);
         for (int i = 0; i < 5; i++) {
             int y = firstY + i * (rowHeight + rowGap);
             drawControl(graphics, buttonX, y, buttonWidth, rowHeight, label(i), mouseX, mouseY, i);

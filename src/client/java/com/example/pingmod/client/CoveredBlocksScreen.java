@@ -126,7 +126,7 @@ public final class CoveredBlocksScreen extends Screen {
         if (!stacked) {
             roundedPanel(graphics, rightX, panelY, rightWidth, panelHeight, 0xD0181818);
         } else {
-            int gap = Math.max(6, panelHeight / 45);
+            int gap = Math.max(6, Math.min(14, panelHeight / 35));
             int leftPanelHeight = Math.max(1, (panelHeight - gap) * 56 / 100);
             roundedPanel(graphics, panelX, panelY + leftPanelHeight + gap,
                 panelWidth, panelHeight - leftPanelHeight - gap, 0xD0181818);
@@ -141,7 +141,7 @@ public final class CoveredBlocksScreen extends Screen {
             Component.translatable("gui.done"), mouseX, mouseY, 2);
 
         int descriptionTop = stacked
-            ? panelY + stackedTopHeight + Math.max(6, panelHeight / 45)
+            ? panelY + stackedTopHeight + Math.max(6, Math.min(14, panelHeight / 35))
             : panelY;
         int descriptionHeight = panelY + panelHeight - descriptionTop;
         int cx = rightX + rightWidth / 2;

@@ -13,81 +13,90 @@ import com.example.pingmod.PingMod;
 import net.minecraft.client.Minecraft;
 
 public final class VisibilityConfig {
-    private static final String ENABLED_KEY = "hide-covered-blocks";
-    private static volatile boolean enabled = true;
-    private static volatile boolean shouldFilterCoveredBlocks;
+    private static final String LEGACY_KEY = "hide-covered-blocks";
+    private static final String SECTION_CACHE_KEY = "section-render-cache";
+    private static final String SIX_FACE_KEY = "six-face-block-check";
+    private static final String BLOCK_ENTITY_KEY = "block-entity-culling";
+    private static final String MOB_KEY = "mob-occlusion";
+
+    private static volatile boolean sectionRenderCacheEnabled = true;
+    private static volatile boolean sixFaceBlockCheckEnabled = true;
+    private static volatile boolean blockEntityCullingEnabled = true;
+    private static volatile boolean mobOcclusionEnabled = true;
     private static volatile boolean playerPresent;
     private static volatile boolean spectator;
     private static Path configPath;
 
-    private VisibilityConfig() {
-    }
+    private VisibilityConfig() {}
 
     public static void load(Minecraft client) {
         configPath = client.gameDirectory.toPath().resolve("config").resolve("pingmod.properties");
-        if (read(configPath)) {
-            updateRenderFlag();
-        } else {
-            Path backupPath = backupPath();
-            if (Files.exists(backupPath) && read(backupPath)) {
-                PingMod.LOGGER.warn("Loaded Ping Mod settings from backup file.");
-            } else {
-                enabled = true;
-            }
-            updateRenderFlag();
+        Path source = Files.exists(configPath) ? configPath : backupPath();
+        if (!Files.exists(source)) {
+            applyLegacyDefault(true);
+            updateRenderers();
+            return;
         }
-    }
-
-    private static boolean read(Path path) {
-        if (!Files.exists(path)) {
-            return false;
-        }
-
         Properties properties = new Properties();
-        try (InputStream input = Files.newInputStream(path)) {
+        try (InputStream input = Files.newInputStream(source)) {
             properties.load(input);
-            enabled = Boolean.parseBoolean(properties.getProperty(ENABLED_KEY, "true"));
-            return true;
+            boolean legacy = Boolean.parseBoolean(properties.getProperty(LEGACY_KEY, "true"));
+            sectionRenderCacheEnabled = Boolean.parseBoolean(properties.getProperty(SECTION_CACHE_KEY, Boolean.toString(legacy)));
+            sixFaceBlockCheckEnabled = Boolean.parseBoolean(properties.getProperty(SIX_FACE_KEY, Boolean.toString(legacy)));
+            blockEntityCullingEnabled = Boolean.parseBoolean(properties.getProperty(BLOCK_ENTITY_KEY, Boolean.toString(legacy)));
+            mobOcclusionEnabled = Boolean.parseBoolean(properties.getProperty(MOB_KEY, Boolean.toString(legacy)));
         } catch (IOException | IllegalArgumentException exception) {
-            PingMod.LOGGER.warn("Could not read Ping Mod settings from {}.", path, exception);
-            return false;
+            PingMod.LOGGER.warn("Could not read Ping Mod settings from {}.", source, exception);
+            applyLegacyDefault(true);
         }
+        updateRenderers();
     }
 
-    public static boolean isEnabled() {
-        return enabled;
+    private static void applyLegacyDefault(boolean value) {
+        sectionRenderCacheEnabled = value;
+        sixFaceBlockCheckEnabled = value;
+        blockEntityCullingEnabled = value;
+        mobOcclusionEnabled = value;
     }
 
-    public static boolean shouldFilterCoveredBlocks() {
-        return shouldFilterCoveredBlocks;
-    }
+    public static boolean isSectionRenderCacheEnabled() { return sectionRenderCacheEnabled; }
+    public static boolean isSixFaceBlockCheckEnabled() { return sixFaceBlockCheckEnabled; }
+    public static boolean isBlockEntityCullingEnabled() { return blockEntityCullingEnabled; }
+    public static boolean isMobOcclusionEnabled() { return mobOcclusionEnabled; }
 
+    // Compatibility aliases for older menu/integration code.
+    public static boolean isEnabled() { return sixFaceBlockCheckEnabled; }
+    public static boolean shouldFilterCoveredBlocks() { return sixFaceBlockCheckEnabled; }
     public static boolean shouldFilterCoveredMobs() {
-        return shouldFilterCoveredBlocks && playerPresent && !spectator;
+        return mobOcclusionEnabled && playerPresent && !spectator;
     }
 
     public static void updateRenderContext(boolean hasPlayer, boolean isSpectator) {
         playerPresent = hasPlayer;
         spectator = isSpectator;
-        updateRenderFlag();
     }
 
-    public static void setEnabled(boolean value) {
-        if (enabled == value) {
-            return;
+    public static void setEnabled(boolean value) { setSixFaceBlockCheckEnabled(value); }
+    public static void setSectionRenderCacheEnabled(boolean value) {
+        if (sectionRenderCacheEnabled != value) { sectionRenderCacheEnabled = value; save(); }
+    }
+    public static void setSixFaceBlockCheckEnabled(boolean value) {
+        if (sixFaceBlockCheckEnabled != value) {
+            sixFaceBlockCheckEnabled = value;
+            updateRenderers();
+            save();
         }
+    }
+    public static void setBlockEntityCullingEnabled(boolean value) {
+        if (blockEntityCullingEnabled != value) { blockEntityCullingEnabled = value; save(); }
+    }
+    public static void setMobOcclusionEnabled(boolean value) {
+        if (mobOcclusionEnabled != value) { mobOcclusionEnabled = value; save(); }
+    }
 
-        enabled = value;
-        updateRenderFlag();
+    private static void updateRenderers() {
         Minecraft client = Minecraft.getInstance();
-        if (client.level != null) {
-            client.levelExtractor.allChanged();
-        }
-        save();
-    }
-
-    private static void updateRenderFlag() {
-        shouldFilterCoveredBlocks = enabled;
+        if (client.level != null) client.levelExtractor.allChanged();
     }
 
     private static Path backupPath() {
@@ -95,24 +104,19 @@ public final class VisibilityConfig {
     }
 
     private static void save() {
-        if (configPath == null) {
-            return;
-        }
-
+        if (configPath == null) return;
         Path temporaryPath = configPath.resolveSibling(configPath.getFileName() + ".tmp");
         Properties properties = new Properties();
-        properties.setProperty(ENABLED_KEY, Boolean.toString(enabled));
-
+        properties.setProperty(SECTION_CACHE_KEY, Boolean.toString(sectionRenderCacheEnabled));
+        properties.setProperty(SIX_FACE_KEY, Boolean.toString(sixFaceBlockCheckEnabled));
+        properties.setProperty(BLOCK_ENTITY_KEY, Boolean.toString(blockEntityCullingEnabled));
+        properties.setProperty(MOB_KEY, Boolean.toString(mobOcclusionEnabled));
         try {
             Files.createDirectories(configPath.getParent());
-            if (Files.exists(configPath)) {
-                Files.copy(configPath, backupPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
-
+            if (Files.exists(configPath)) Files.copy(configPath, backupPath(), StandardCopyOption.REPLACE_EXISTING);
             try (OutputStream output = Files.newOutputStream(temporaryPath)) {
                 properties.store(output, "Ping Mod client settings");
             }
-
             try {
                 Files.move(temporaryPath, configPath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (AtomicMoveNotSupportedException exception) {
@@ -120,11 +124,7 @@ public final class VisibilityConfig {
             }
         } catch (IOException exception) {
             PingMod.LOGGER.warn("Could not save Ping Mod settings; the selection remains active for this session.", exception);
-            try {
-                Files.deleteIfExists(temporaryPath);
-            } catch (IOException ignored) {
-                // A leftover temporary file is safe and will be replaced on the next save.
-            }
+            try { Files.deleteIfExists(temporaryPath); } catch (IOException ignored) {}
         }
     }
 }

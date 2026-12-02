@@ -45,3 +45,15 @@ The built mod jar will be `build/libs/ping-mod-26.3-1.8.2.jar`.
 ## Settings menu
 
 Version 1.8.2 includes a responsive settings screen designed to adapt to Minecraft's scaled GUI dimensions, with rounded controls and a separate description panel. Existing visibility and particle-culling toggles remain available.
+
+## Adaptive memory management
+
+Ping Mod samples Java heap pressure every 10 seconds. When usage reaches the configured high-water mark, it lowers render distance by two chunks (down to a minimum of six). When usage falls below the low-water mark, it restores the player's preferred distance one chunk at a time. The feature respects manual render-distance changes and restores the preferred value when leaving a world.
+
+Settings are stored in `config/pingmod-memory.properties`:
+
+- `adaptive-render-distance=true` enables or disables automatic adjustment.
+- `high-heap-percent=85` sets the pressure threshold (50–95).
+- `low-heap-percent=65` sets the recovery threshold (30 to at least 5 points below the high threshold).
+
+This reduces client chunk demand; it does not change the launcher's JVM maximum heap. Multiplayer server TPS remains controlled by the server. Ping Mod's client-side optimizations can help local frame pacing and loading, but cannot speed up a remote server's simulation.

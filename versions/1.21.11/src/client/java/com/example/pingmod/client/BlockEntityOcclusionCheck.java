@@ -18,6 +18,12 @@ public final class BlockEntityOcclusionCheck {
     private BlockEntityOcclusionCheck() {
     }
 
+    /** Releases per-thread cache storage when a client world is unloaded. */
+    public static void clearCache() {
+        OCCLUSION_CACHE.remove();
+        NEIGHBOR_POS.remove();
+    }
+
     public static boolean isFullyOccluded(BlockEntity blockEntity) {
         Level level = blockEntity.getLevel();
         BlockPos pos = blockEntity.getBlockPos();

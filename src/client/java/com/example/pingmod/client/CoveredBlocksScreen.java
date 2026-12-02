@@ -1,10 +1,7 @@
 package com.example.pingmod.client;
 
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -14,8 +11,6 @@ public final class CoveredBlocksScreen extends Screen {
     private int panelX, panelY, panelWidth, panelHeight, leftWidth, rightX, rightWidth;
     private int buttonX, buttonWidth, firstY, rowHeight, rowGap, doneY;
     private boolean stacked;
-    private final List<Button> settingButtons = new ArrayList<>();
-    private Button doneButton;
 
     public CoveredBlocksScreen(Screen parent) {
         super(Component.translatable("options.pingmod.menuTitle"));
@@ -56,28 +51,6 @@ public final class CoveredBlocksScreen extends Screen {
         }
     }
 
-    @Override
-    protected void init() {
-        calculateLayout();
-        settingButtons.clear();
-        for (int i = 0; i < 5; i++) {
-            final int index = i;
-            Button b = Button.builder(label(index), button -> {
-                selectedSetting = index;
-                setValue(index, !getValue(index));
-                button.setMessage(label(index));
-            }).bounds(buttonX, firstY + i * (rowHeight + rowGap), buttonWidth, rowHeight).build();
-            b.setAlpha(0.0F);
-            settingButtons.add(b);
-            addRenderableWidget(b);
-        }
-        doneButton = Button.builder(Component.translatable("gui.done"),
-            button -> Minecraft.getInstance().gui.setScreen(this.parent))
-            .bounds(buttonX, doneY, buttonWidth, rowHeight).build();
-        doneButton.setAlpha(0.0F);
-        addRenderableWidget(doneButton);
-    }
-
     private boolean getValue(int i) {
         return switch (i) {
             case 0 -> VisibilityConfig.isSectionRenderCacheEnabled();
@@ -112,16 +85,6 @@ public final class CoveredBlocksScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         calculateLayout();
-        for (int i = 0; i < settingButtons.size(); i++) {
-            Button b = settingButtons.get(i);
-            b.setX(buttonX); b.setY(firstY + i * (rowHeight + rowGap));
-            b.setWidth(buttonWidth); b.setHeight(rowHeight);
-            b.setMessage(label(i));
-        }
-        if (doneButton != null) {
-            doneButton.setX(buttonX); doneButton.setY(doneY);
-            doneButton.setWidth(buttonWidth); doneButton.setHeight(rowHeight);
-        }
         roundedPanel(graphics, panelX, panelY, leftWidth, panelHeight, 0xB8202020);
         if (!stacked) roundedPanel(graphics, rightX, panelY, rightWidth, panelHeight, 0xD0181818);
         else {
@@ -130,8 +93,8 @@ public final class CoveredBlocksScreen extends Screen {
             roundedPanel(graphics, panelX, panelY + top + gap, panelWidth, panelHeight - top - gap, 0xD0181818);
         }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        graphics.centeredText(this.font,
-            Component.literal("BLOCK RENDER FIX"), panelX + leftWidth / 2, panelY + 12, 0xFFFF5555);
+        graphics.centeredText(this.font, Component.literal("BLOCK RENDER FIX"),
+            panelX + leftWidth / 2, panelY + 14, 0xFFFF5555);
         for (int i = 0; i < 5; i++) {
             int y = firstY + i * (rowHeight + rowGap);
             drawControl(graphics, buttonX, y, buttonWidth, rowHeight, label(i), mouseX, mouseY, i);
@@ -147,16 +110,37 @@ public final class CoveredBlocksScreen extends Screen {
             "Independently controls occlusion checks for mobs hidden behind solid blocks. Spectator safety rules remain active.",
             "Skips rendering supported single-quad particles farther than 96 blocks. Particle simulation continues."
         };
-        Component heading = Component.literal(headings[selectedSetting]);
-        Component body = Component.literal(bodies[selectedSetting]);
-        int textTop = panelY + panelHeight / 4;
-        graphics.centeredText(this.font, heading, cx, textTop, 0xFFFFFFFF);
+        int textTop = panelY + (stacked ? panelHeight * 72 / 100 + 18 : panelHeight / 3);
+        graphics.centeredText(this.font, Component.literal(headings[selectedSetting]), cx, textTop, 0xFFFFFFFF);
         int wrapWidth = Math.max(1, rightWidth - 24);
         int lineY = textTop + this.font.lineHeight + 12;
-        for (net.minecraft.util.FormattedCharSequence line : this.font.split(body, wrapWidth)) {
+        for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.literal(bodies[selectedSetting]), wrapWidth)) {
             graphics.centeredText(this.font, line, cx, lineY, 0xFFE5E5E5);
             lineY += this.font.lineHeight + 4;
         }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        calculateLayout();
+        for (int i = 0; i < 5; i++) {
+            int y = firstY + i * (rowHeight + rowGap);
+            if (inside(mouseX, mouseY, buttonX, y, buttonWidth, rowHeight)) {
+                selectedSetting = i;
+                setValue(i, !getValue(i));
+                return true;
+            }
+        }
+        if (inside(mouseX, mouseY, buttonX, doneY, buttonWidth, rowHeight)) {
+            Minecraft.getInstance().gui.setScreen(this.parent);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
     private void drawControl(GuiGraphicsExtractor graphics, int x, int y, int w, int h, Component text,
@@ -165,11 +149,11 @@ public final class CoveredBlocksScreen extends Screen {
         int color = index == 5 ? (hovered ? 0xFF383838 : 0xFF292929)
             : (hovered ? 0xFFFF6666 : 0xFFDB2525);
         roundedPanel(graphics, x, y, w, h, color);
-        graphics.centeredText(this.font, text, x + width / 2, y + (height - 8) / 2, 0xFFFFFFFF);
+        graphics.centeredText(this.font, text, x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
     }
 
     private static void roundedPanel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
-        int radius = Math.min(12, Math.min(w / 2, h / 2));
+        int radius = Math.min(6, Math.min(w / 2, h / 2));
         graphics.fill(x + radius, y, x + w - radius, y + h, color);
         graphics.fill(x, y + radius, x + w, y + h - radius, color);
         for (int row = 0; row < radius; row++) {

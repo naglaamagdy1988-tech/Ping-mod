@@ -41,15 +41,25 @@ public final class CoveredBlocksScreen extends Screen {
             this.leftWidth = panelWidth;
             this.rightX = panelX;
             this.rightWidth = panelWidth;
-            int gap = Math.max(6, panelHeight / 45);
-            int leftPanelHeight = Math.max(1, (panelHeight - gap) * 56 / 100);
+
+            // Reserve a dedicated top area for all three controls. Calculate
+            // each row from the available height so no minimum button size can
+            // force the Done control to overlap the particle toggle.
+            int panelGap = Math.max(6, Math.min(14, panelHeight / 35));
+            int leftPanelHeight = Math.max(1, (panelHeight - panelGap) * 62 / 100);
             this.stackedTopHeight = leftPanelHeight;
-            this.buttonHeight = Math.max(20, Math.min(34, leftPanelHeight / 5));
-            int rowGap = Math.max(5, leftPanelHeight / 14);
-            this.firstButtonY = panelY + Math.max(5, leftPanelHeight / 12);
-            this.secondButtonY = this.firstButtonY + this.buttonHeight + rowGap;
-            this.doneButtonY = this.secondButtonY + this.buttonHeight + rowGap;
+            int innerPadding = Math.max(5, Math.min(14, leftPanelHeight / 12));
+            int rowGap = Math.max(4, Math.min(12, leftPanelHeight / 24));
+            int maxRowHeight = Math.max(1,
+                (leftPanelHeight - innerPadding * 2 - rowGap * 2) / 3);
+            this.buttonHeight = Math.min(34, maxRowHeight);
             this.doneHeight = this.buttonHeight;
+            int rowsHeight = this.buttonHeight * 3 + rowGap * 2;
+            int firstRowY = panelY + Math.max(innerPadding,
+                (leftPanelHeight - rowsHeight) / 2);
+            this.firstButtonY = firstRowY;
+            this.secondButtonY = firstRowY + this.buttonHeight + rowGap;
+            this.doneButtonY = firstRowY + (this.buttonHeight + rowGap) * 2;
             this.buttonX = panelX + Math.max(8, panelWidth / 20);
             this.buttonWidth = Math.max(1, panelWidth - (this.buttonX - panelX) * 2);
         } else {

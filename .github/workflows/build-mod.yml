@@ -32,7 +32,9 @@ jobs:
       - name: Upload Minecraft 26.3 mod JAR directly
         uses: actions/upload-artifact@v7
         with:
-          path: build/libs/ping-mod-26.3-*.jar
+          path: |
+            build/libs/ping-mod-26.3-*.jar
+            !build/libs/*-sources.jar
           archive: false
           if-no-files-found: error
 
@@ -58,6 +60,8 @@ jobs:
       - name: Upload Minecraft 1.21.11 mod JAR directly
         uses: actions/upload-artifact@v7
         with:
-          path: versions/1.21.11/build/libs/ping-mod-1.21.11-*.jar
+          path: |
+            versions/1.21.11/build/libs/ping-mod-1.21.11-*.jar
+            !versions/1.21.11/build/libs/*-sources.jar
           archive: false
           if-no-files-found: error

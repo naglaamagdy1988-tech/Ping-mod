@@ -1,8 +1,11 @@
 package com.example.pingmod.client;
 
 import net.minecraft.client.Minecraft;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
 public final class CoveredBlocksScreen extends Screen {
@@ -11,6 +14,8 @@ public final class CoveredBlocksScreen extends Screen {
     private int panelX, panelY, panelWidth, panelHeight, leftWidth, rightX, rightWidth;
     private int buttonX, buttonWidth, firstY, rowHeight, rowGap, doneY;
     private boolean stacked;
+    private final List<Button> settingButtons = new ArrayList<>();
+    private Button doneButton;
 
     public CoveredBlocksScreen(Screen parent) {
         super(Component.translatable("options.pingmod.menuTitle"));
@@ -49,6 +54,42 @@ public final class CoveredBlocksScreen extends Screen {
             firstY = panelY + 56;
             doneY = panelY + panelHeight - 42;
         }
+    }
+
+    @Override
+    protected void init() {
+        calculateLayout();
+        for (int i = 0; i < settingButtons.size(); i++) {
+            Button control = settingButtons.get(i);
+            control.setX(buttonX);
+            control.setY(firstY + i * (rowHeight + rowGap));
+            control.setWidth(buttonWidth);
+            control.setHeight(rowHeight);
+            control.setMessage(label(i));
+        }
+        if (doneButton != null) {
+            doneButton.setX(buttonX);
+            doneButton.setY(doneY);
+            doneButton.setWidth(buttonWidth);
+            doneButton.setHeight(rowHeight);
+        }
+        settingButtons.clear();
+        for (int i = 0; i < 5; i++) {
+            final int index = i;
+            Button control = Button.builder(label(index), b -> {
+                selectedSetting = index;
+                setValue(index, !getValue(index));
+                b.setMessage(label(index));
+            }).bounds(buttonX, firstY + i * (rowHeight + rowGap), buttonWidth, rowHeight).build();
+            control.setAlpha(0.0F);
+            settingButtons.add(control);
+            addRenderableWidget(control);
+        }
+        doneButton = Button.builder(Component.translatable("gui.done"),
+            b -> Minecraft.getInstance().gui.setScreen(this.parent))
+            .bounds(buttonX, doneY, buttonWidth, rowHeight).build();
+        doneButton.setAlpha(0.0F);
+        addRenderableWidget(doneButton);
     }
 
     private boolean getValue(int i) {
@@ -118,25 +159,6 @@ public final class CoveredBlocksScreen extends Screen {
             graphics.centeredText(this.font, line, cx, lineY, 0xFFE5E5E5);
             lineY += this.font.lineHeight + 4;
         }
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        calculateLayout();
-        for (int i = 0; i < 5; i++) {
-            int y = firstY + i * (rowHeight + rowGap);
-            if (inside(mouseX, mouseY, buttonX, y, buttonWidth, rowHeight)) {
-                selectedSetting = i;
-                setValue(i, !getValue(i));
-                return true;
-            }
-        }
-        if (inside(mouseX, mouseY, buttonX, doneY, buttonWidth, rowHeight)) {
-            Minecraft.getInstance().gui.setScreen(this.parent);
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {

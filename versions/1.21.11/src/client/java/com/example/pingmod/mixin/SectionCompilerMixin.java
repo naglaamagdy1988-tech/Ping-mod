@@ -30,7 +30,7 @@ abstract class SectionCompilerMixin {
         SectionBufferBuilderPack builders,
         CallbackInfoReturnable<SectionCompiler.Results> cir
     ) {
-        VisibilityConfig.beginCompile(region, sectionPos, VisibilityConfig.shouldFilterCoveredBlocks());
+        VisibilityConfig.beginCompile(region, sectionPos, VisibilityConfig.isSectionRenderCacheEnabled());
     }
 
     @Inject(method = "compile", at = @At("RETURN"))

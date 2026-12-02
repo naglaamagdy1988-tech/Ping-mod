@@ -1,5 +1,6 @@
 package com.example.pingmod;
 
+import com.example.pingmod.client.BlockEntityOcclusionCheck;
 import com.example.pingmod.client.CoveredBlocksScreen;
 import com.example.pingmod.client.MobOcclusionCheck;
 import com.example.pingmod.client.ParticleCullingConfig;
@@ -28,6 +29,7 @@ public final class PingModClient implements ClientModInitializer {
             VisibilityConfig.updateRenderContext(hasPlayer, spectator);
             if (!hasPlayer) {
                 MobOcclusionCheck.clearCache();
+                BlockEntityOcclusionCheck.clearCache();
             }
         });
 

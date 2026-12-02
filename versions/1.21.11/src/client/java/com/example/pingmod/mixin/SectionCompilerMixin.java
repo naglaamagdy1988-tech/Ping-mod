@@ -78,7 +78,7 @@ abstract class SectionCompilerMixin {
         )
     )
     private BlockState pingmod$reusePrefetchedBlockState(RenderSectionRegion region, BlockPos pos) {
-        if (!VisibilityConfig.isSixFaceBlockCheckEnabled()) {
+        if (!VisibilityConfig.isSectionRenderCacheEnabled()) {
             return region.getBlockState(pos);
         }
         return VisibilityConfig.getCompileBlockState(region, pos);

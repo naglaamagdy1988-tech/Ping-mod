@@ -17,6 +17,8 @@ public final class MobOcclusionCheck {
     private static final long MAX_RESULT_AGE_TICKS = 8;
     private static final long CACHE_PRUNE_INTERVAL_TICKS = 20;
     private static final long CACHE_ENTRY_MAX_IDLE_TICKS = 100;
+    // Bound retained entity references in worlds with heavy entity churn.
+    private static final int MAX_CACHE_ENTRIES = 2048;
     private static final double MOVEMENT_REFRESH_DISTANCE_SQUARED = 0.0625;
     private static final Map<Entity, CachedResult> OCCLUSION_CACHE = new IdentityHashMap<>();
     private static Level cachedLevel;
@@ -67,6 +69,9 @@ public final class MobOcclusionCheck {
 
         boolean fullyOccluded = checkFullyOccluded(mob, level, new Vec3(cameraX, cameraY, cameraZ));
         if (cached == null) {
+            if (OCCLUSION_CACHE.size() >= MAX_CACHE_ENTRIES) {
+                OCCLUSION_CACHE.clear();
+            }
             cached = new CachedResult();
             OCCLUSION_CACHE.put(entity, cached);
         }

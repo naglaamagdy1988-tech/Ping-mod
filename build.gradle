@@ -24,12 +24,24 @@ repositories {
         name = "CaffeineMC"
         url = "https://maven.caffeinemc.net/releases"
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modImplementation "maven.modrinth:9s6osm5g:x10ElkQ0"
     clientCompileOnly "net.caffeinemc:sodium-fabric-api:0.9.4-beta.2+mc26.3"
 }
 

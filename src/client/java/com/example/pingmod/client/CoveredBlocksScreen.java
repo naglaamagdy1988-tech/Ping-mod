@@ -19,6 +19,8 @@ public final class CoveredBlocksScreen extends Screen {
     private int leftWidth, rightX, rightWidth, buttonX, buttonWidth;
     private int firstButtonY, secondButtonY, doneButtonY, buttonHeight, doneHeight;
     private boolean stacked;
+    private Button blocksButton, particlesButton, doneButton;
+    private int stackedTopHeight;
 
     private void calculateLayout() {
         // Screen width/height are already Minecraft's GUI-scaled dimensions.
@@ -40,15 +42,18 @@ public final class CoveredBlocksScreen extends Screen {
             this.rightX = panelX;
             this.rightWidth = panelWidth;
             int gap = Math.max(6, panelHeight / 45);
-            int leftPanelHeight = Math.max(1, (panelHeight - gap) * 46 / 100);
-            this.firstButtonY = panelY + Math.max(8, leftPanelHeight / 5);
-            this.buttonHeight = Math.max(22, Math.min(34, leftPanelHeight / 4));
-            this.secondButtonY = this.firstButtonY + this.buttonHeight + Math.max(8, leftPanelHeight / 7);
-            this.doneButtonY = panelY + leftPanelHeight - this.buttonHeight - 8;
+            int leftPanelHeight = Math.max(1, (panelHeight - gap) * 56 / 100);
+            this.stackedTopHeight = leftPanelHeight;
+            this.buttonHeight = Math.max(20, Math.min(34, leftPanelHeight / 5));
+            int rowGap = Math.max(5, leftPanelHeight / 14);
+            this.firstButtonY = panelY + Math.max(5, leftPanelHeight / 12);
+            this.secondButtonY = this.firstButtonY + this.buttonHeight + rowGap;
+            this.doneButtonY = this.secondButtonY + this.buttonHeight + rowGap;
             this.doneHeight = this.buttonHeight;
             this.buttonX = panelX + Math.max(8, panelWidth / 20);
             this.buttonWidth = Math.max(1, panelWidth - (this.buttonX - panelX) * 2);
         } else {
+            this.stackedTopHeight = panelHeight;
             this.leftWidth = (panelWidth - 18) / 2;
             this.rightX = panelX + leftWidth + 18;
             this.rightWidth = panelWidth - leftWidth - 18;
@@ -71,6 +76,7 @@ public final class CoveredBlocksScreen extends Screen {
             button.setMessage(this.toggleLabel());
         }).bounds(buttonX, firstButtonY, buttonWidth, buttonHeight).build();
         blocks.setAlpha(0.0F);
+        this.blocksButton = blocks;
         this.addRenderableWidget(blocks);
 
         Button particles = Button.builder(this.particleToggleLabel(), button -> {
@@ -79,24 +85,39 @@ public final class CoveredBlocksScreen extends Screen {
             button.setMessage(this.particleToggleLabel());
         }).bounds(buttonX, secondButtonY, buttonWidth, buttonHeight).build();
         particles.setAlpha(0.0F);
+        this.particlesButton = particles;
         this.addRenderableWidget(particles);
 
         Button done = Button.builder(Component.translatable("gui.done"),
             button -> Minecraft.getInstance().gui.setScreen(this.parent))
             .bounds(buttonX, doneButtonY, buttonWidth, doneHeight).build();
         done.setAlpha(0.0F);
+        this.doneButton = done;
         this.addRenderableWidget(done);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         this.calculateLayout();
+        // Keep native hitboxes synchronized with the custom-drawn controls, even after a GUI-scale or window resize.
+        if (this.blocksButton != null) this.blocksButton.setX(buttonX);
+        if (this.blocksButton != null) this.blocksButton.setY(firstButtonY);
+        if (this.blocksButton != null) this.blocksButton.setWidth(buttonWidth);
+        if (this.blocksButton != null) this.blocksButton.setHeight(buttonHeight);
+        if (this.particlesButton != null) this.particlesButton.setX(buttonX);
+        if (this.particlesButton != null) this.particlesButton.setY(secondButtonY);
+        if (this.particlesButton != null) this.particlesButton.setWidth(buttonWidth);
+        if (this.particlesButton != null) this.particlesButton.setHeight(buttonHeight);
+        if (this.doneButton != null) this.doneButton.setX(buttonX);
+        if (this.doneButton != null) this.doneButton.setY(doneButtonY);
+        if (this.doneButton != null) this.doneButton.setWidth(buttonWidth);
+        if (this.doneButton != null) this.doneButton.setHeight(doneHeight);
         roundedPanel(graphics, panelX, panelY, leftWidth, panelHeight, 0xB8202020);
         if (!stacked) {
             roundedPanel(graphics, rightX, panelY, rightWidth, panelHeight, 0xD0181818);
         } else {
             int gap = Math.max(6, panelHeight / 45);
-            int leftPanelHeight = Math.max(1, (panelHeight - gap) * 46 / 100);
+            int leftPanelHeight = Math.max(1, (panelHeight - gap) * 56 / 100);
             roundedPanel(graphics, panelX, panelY + leftPanelHeight + gap,
                 panelWidth, panelHeight - leftPanelHeight - gap, 0xD0181818);
         }
@@ -110,7 +131,7 @@ public final class CoveredBlocksScreen extends Screen {
             Component.translatable("gui.done"), mouseX, mouseY, 2);
 
         int descriptionTop = stacked
-            ? panelY + Math.max(1, (panelHeight - Math.max(6, panelHeight / 45)) * 46 / 100) + Math.max(6, panelHeight / 45)
+            ? panelY + stackedTopHeight + Math.max(6, panelHeight / 45)
             : panelY;
         int descriptionHeight = panelY + panelHeight - descriptionTop;
         int cx = rightX + rightWidth / 2;

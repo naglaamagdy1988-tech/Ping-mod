@@ -55,7 +55,7 @@ abstract class SectionCompilerMixin {
     )
     private RenderShape pingmod$avoidCoveredModelCollection(BlockState state) {
         RenderShape renderShape = state.getRenderShape();
-        if (renderShape != RenderShape.MODEL || !VisibilityConfig.shouldFilterCoveredBlocks()) {
+        if (renderShape != RenderShape.MODEL || !VisibilityConfig.isSixFaceBlockCheckEnabled()) {
             return renderShape;
         }
 
@@ -79,7 +79,7 @@ abstract class SectionCompilerMixin {
         )
     )
     private BlockState pingmod$reusePrefetchedBlockState(RenderSectionRegion region, BlockPos pos) {
-        if (!VisibilityConfig.shouldFilterCoveredBlocks()) {
+        if (!VisibilityConfig.isSixFaceBlockCheckEnabled()) {
             return region.getBlockState(pos);
         }
         return CoveredBlockCheck.getCompileBlockState(region, pos);

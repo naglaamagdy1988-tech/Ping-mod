@@ -25,7 +25,6 @@ public final class PingModClient implements ClientModInitializer {
         VisibilityConfig.load(client);
         ParticleCullingConfig.load(client);
         AdaptiveMemoryConfig.load(client);
-        AdaptiveMemoryManager.load(client);
 
         ClientTickEvents.END_CLIENT_TICK.register(clientInstance -> {
             AdaptiveMemoryManager.tick(clientInstance);

@@ -92,29 +92,44 @@ public final class CoveredBlockCheck {
         BlockPos.MutableBlockPos neighbor = NEIGHBOR_POS.get();
 
         neighbor.setWithOffset(pos, 0, 1, 0);
-        BlockState aboveState = getNeighborState(level, neighbor, cache);
-        if (!aboveState.isSolidRender()) {
+        if (!isNeighborSolidRender(level, neighbor, cache)) {
             return false;
         }
 
         neighbor.setWithOffset(pos, 1, 0, 0);
-        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
+        if (!isNeighborSolidRender(level, neighbor, cache)) {
             return false;
         }
         neighbor.setWithOffset(pos, -1, 0, 0);
-        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
+        if (!isNeighborSolidRender(level, neighbor, cache)) {
             return false;
         }
         neighbor.setWithOffset(pos, 0, 0, 1);
-        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
+        if (!isNeighborSolidRender(level, neighbor, cache)) {
             return false;
         }
         neighbor.setWithOffset(pos, 0, 0, -1);
-        if (!getNeighborState(level, neighbor, cache).isSolidRender()) {
+        if (!isNeighborSolidRender(level, neighbor, cache)) {
             return false;
         }
         neighbor.setWithOffset(pos, 0, -1, 0);
-        return getNeighborState(level, neighbor, cache).isSolidRender();
+        return isNeighborSolidRender(level, neighbor, cache);
+    }
+
+    private static boolean isNeighborSolidRender(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
+        if (cache != null && cache.active && cache.region == level) {
+            int index = cache.indexOrMinusOne(pos);
+            if (index >= 0) {
+                if (cache.solidGenerations[index] == cache.generation) {
+                    return cache.solidRender[index] != 0;
+                }
+                boolean solid = getNeighborState(level, pos, cache).isSolidRender();
+                cache.solidRender[index] = (byte) (solid ? 1 : 0);
+                cache.solidGenerations[index] = cache.generation;
+                return solid;
+            }
+        }
+        return level.getBlockState(pos).isSolidRender();
     }
 
     private static BlockState getNeighborState(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
@@ -137,6 +152,8 @@ public final class CoveredBlockCheck {
     private static final class CompileCache {
         private final BlockState[] states = new BlockState[4096];
         private final int[] generations = new int[4096];
+        private final byte[] solidRender = new byte[4096];
+        private final int[] solidGenerations = new int[4096];
         private RenderSectionRegion region;
         private int minX;
         private int minY;
@@ -163,6 +180,7 @@ public final class CoveredBlockCheck {
             this.minZ = origin.getZ();
             if (++this.generation == 0) {
                 java.util.Arrays.fill(this.generations, 0);
+                java.util.Arrays.fill(this.solidGenerations, 0);
                 this.generation = 1;
             }
         }

@@ -24,22 +24,27 @@ public final class CoveredBlocksScreen extends Screen {
         int buttonWidth = leftWidth - 34;
         int buttonX = start + 17;
 
-        this.addRenderableWidget(Button.builder(this.toggleLabel(), button -> {
+        Button blocks = Button.builder(this.toggleLabel(), button -> {
             this.selectedSetting = 0;
             VisibilityConfig.setEnabled(!VisibilityConfig.isEnabled());
-            Minecraft.getInstance().options.save();
             button.setMessage(this.toggleLabel());
-        }).bounds(buttonX, top + 42, buttonWidth, 34).build());
+        }).bounds(buttonX, top + 42, buttonWidth, 34).build();
+        blocks.setAlpha(0.0F);
+        this.addRenderableWidget(blocks);
 
-        this.addRenderableWidget(Button.builder(this.particleToggleLabel(), button -> {
+        Button particles = Button.builder(this.particleToggleLabel(), button -> {
             this.selectedSetting = 1;
             ParticleCullingConfig.setEnabled(!ParticleCullingConfig.isEnabled());
             button.setMessage(this.particleToggleLabel());
-        }).bounds(buttonX, top + 94, buttonWidth, 34).build());
+        }).bounds(buttonX, top + 94, buttonWidth, 34).build();
+        particles.setAlpha(0.0F);
+        this.addRenderableWidget(particles);
 
-        this.addRenderableWidget(Button.builder(Component.translatable("gui.done"),
+        Button done = Button.builder(Component.translatable("gui.done"),
             button -> Minecraft.getInstance().gui.setScreen(this.parent))
-            .bounds(buttonX, top + 238, buttonWidth, 28).build());
+            .bounds(buttonX, top + 238, buttonWidth, 28).build();
+        done.setAlpha(0.0F);
+        this.addRenderableWidget(done);
     }
 
     @Override
@@ -54,39 +59,29 @@ public final class CoveredBlocksScreen extends Screen {
         int buttonWidth = leftWidth - 34;
 
         roundedPanel(graphics, start, top, leftWidth, 286, 0xB8202020);
-        roundedPanel(graphics, rightX, top, rightWidth, 128, 0xD0101010);
-        roundedPanel(graphics, rightX, top + 140, rightWidth, 146, 0xD0181818);
-
+        roundedPanel(graphics, rightX, top, rightWidth, 286, 0xD0181818);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        // Paint the controls after vanilla widgets so the red rounded design replaces
-        // the default button skin while retaining Minecraft's normal hit targets.
         drawControl(graphics, buttonX, top + 42, buttonWidth, 34, this.toggleLabel(), mouseX, mouseY, 0);
         drawControl(graphics, buttonX, top + 94, buttonWidth, 34, this.particleToggleLabel(), mouseX, mouseY, 1);
         drawControl(graphics, buttonX, top + 238, buttonWidth, 28,
             Component.translatable("gui.done"), mouseX, mouseY, 2);
 
-        // Rounded preview tile with a small pixel-art scene, matching the mockup's picture card.
-        roundedPanel(graphics, rightX + 16, top + 14, rightWidth - 32, 100, 0xFFFF3535);
         int cx = rightX + rightWidth / 2;
-        graphics.fill(cx - 44, top + 48, cx - 12, top + 80, 0xFF7D2929);
-        graphics.fill(cx - 12, top + 48, cx + 20, top + 80, 0xFFB63A32);
-        graphics.fill(cx + 20, top + 48, cx + 36, top + 80, 0xFF7D2929);
-        graphics.fill(cx - 44, top + 44, cx + 36, top + 49, 0xFFFFB2A8);
-        graphics.fill(cx - 28, top + 32, cx - 20, top + 40, 0xFFFFFFFF);
-        graphics.fill(cx + 4, top + 28, cx + 12, top + 36, 0xFFFFFFFF);
-        graphics.fill(cx + 28, top + 38, cx + 36, top + 46, 0xFFFFFFFF);
-
-        Component heading = Component.literal(this.selectedSetting == 0 ? "COVERED BLOCKS & MOBS" : "DISTANT PARTICLES");
+        Component heading = Component.literal(this.selectedSetting == 0 ? "SIX-FACE BLOCK CULLING" : "DISTANT PARTICLE CULLING");
         Component line1 = Component.literal(this.selectedSetting == 0
-            ? "Hides fully enclosed blocks and hidden mobs."
-            : "Skips rendering single-quad particles beyond 96 blocks.");
+            ? "Hides a block only when all six neighboring sides"
+            : "Skips rendering supported single-quad particles");
         Component line2 = Component.literal(this.selectedSetting == 0
-            ? "Open sides remain visible. Spectator mode is supported."
-            : "Particle simulation continues normally.");
-        graphics.centeredText(this.font, heading, cx, top + 158, 0xFFFFFFFF);
-        graphics.centeredText(this.font, line1, cx, top + 188, 0xFFE5E5E5);
-        graphics.centeredText(this.font, line2, cx, top + 207, 0xFFE5E5E5);
+            ? "are covered by solid-rendering blocks."
+            : "when they are more than 96 blocks away.");
+        Component line3 = Component.literal(this.selectedSetting == 0
+            ? "If even one side is open, the block stays visible."
+            : "Particle simulation and ticking continue normally.");
+        graphics.centeredText(this.font, heading, cx, top + 82, 0xFFFFFFFF);
+        graphics.centeredText(this.font, line1, cx, top + 116, 0xFFE5E5E5);
+        graphics.centeredText(this.font, line2, cx, top + 134, 0xFFE5E5E5);
+        graphics.centeredText(this.font, line3, cx, top + 170, 0xFFE5E5E5);
     }
 
     private void drawControl(GuiGraphicsExtractor graphics, int x, int y, int width, int height,

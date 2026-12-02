@@ -166,7 +166,7 @@ public final class CoveredBlocksScreen extends Screen {
             headerHover ? 0xFFFF5555 : 0xFFEA3030);
         graphics.drawCenteredString(this.font, Component.literal("SETTINGS"),
             buttonX + buttonWidth / 2 - 8, headerY + (rowHeight + 8 - 8) / 2, 0xFFFFFFFF);
-        drawArrow(graphics, buttonX + buttonWidth - 22, headerY + (rowHeight + 8) / 2,
+        drawArrow(graphics, buttonX + 22, headerY + (rowHeight + 8) / 2,
             expandProgress, 0xFFFFFFFF);
 
         if (expandProgress > 0.015F) {

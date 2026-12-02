@@ -99,9 +99,12 @@ public final class CoveredBlocksScreen extends Screen {
 
     private static void roundedPanel(GuiGraphics graphics,
                                      int x, int y, int width, int height, int color) {
-        int radius = Math.min(10, Math.min(width / 2, height / 2));
+        int radius = Math.min(28, Math.min(width / 2, height / 2));
+        // Scanline approximation of a true circular quarter-arc, rather than
+        // the small diagonal chamfer used by the previous version.
         for (int row = 0; row < radius; row++) {
-            int inset = radius - row;
+            double dy = radius - row - 0.5D;
+            int inset = (int) Math.ceil(radius - Math.sqrt(radius * radius - dy * dy));
             graphics.fill(x + inset, y + row, x + width - inset, y + row + 1, color);
             graphics.fill(x + inset, y + height - row - 1, x + width - inset, y + height - row, color);
         }

@@ -54,12 +54,12 @@ public final class CoveredBlocksScreen extends Screen {
   drawHeader(g,"MODS",bx,myy-sy,bw,headH,modsAnim,mx,my);
   for(int i=0;i<4;i++)drawSetting(g,bx,yy[i]-sy,bw,row,i,blockAnim,mx,my);
   drawSetting(g,bx,yy[4]-sy,bw,row,4,particleAnim,mx,my);
-  String[] names={"Entity AI Optimizations (Lithium): "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Mod Configuration Library (Cloth Config)"};
+  String[] names={"Chunk Optimization: "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Configuration Support"};
   if(modsAnim>.01f)for(int i=0;i<names.length;i++){int itemY=myy-sy+headH+gap+(int)(i*(row+gap)*modsAnim);rounded(g,bx,itemY,bw,row,alpha(0xFF303030,modsAnim));g.centeredText(font,Component.literal(names[i]),bx+bw/2,itemY+(row-8)/2,alpha(0xFFFFFFFF,modsAnim));}
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.centeredText(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);
   g.centeredText(font,Component.literal("DESCRIPTION"),descX+descW/2,y+34,0xFFFF6666);
-  String[] desc={"Caches block states during chunk-section compilation.","Checks all six neighboring faces before skipping a block.","Controls culling of covered block entities.","Controls mob occlusion while preserving spectator visibility.","Culls supported distant particles while simulation continues.","Enables or disables Lithium’s entity-AI optimization group. Changes are saved to config/lithium.properties and require a Minecraft restart; the rest of Lithium remains enabled.","Provides configuration-screen support for mods that use Cloth Config. It is a library, not a performance toggle."};
+  String[] desc={"Caches block states while compiling chunk sections.","Checks all six neighboring faces before skipping a block.","Controls whether fully covered block entities are culled.","Controls mob occlusion while keeping mobs visible in spectator mode.","Skips rendering supported distant particles while their simulation continues.","Enables or disables Lithium’s chunk-related optimization setting. Changes are saved to config/lithium.properties and require a Minecraft restart; other Lithium optimizations remain enabled.","Provides configuration-screen support for mods that use this library. It is not a gameplay optimization or a performance toggle."};
   String d=selected<desc.length?desc[selected]:"Choose a setting to see its description.";int ty=y+66;
   for(net.minecraft.util.FormattedCharSequence line:font.split(Component.literal(d),descW-24)){g.centeredText(font,line,descX+descW/2,ty,0xFFEAEAEA);ty+=font.lineHeight+4;}
  }

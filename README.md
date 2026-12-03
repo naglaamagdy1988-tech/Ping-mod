@@ -18,7 +18,7 @@ The covered-block setting remains available in **Options → Video Settings** an
 
 ## Performance work
 
-The section compiler reuses block-state reads within each section build and avoids repeated cache-index calculations. Visibility checks are reused for the current block, block-entity visibility is cached within a game tick, and mob occlusion results are cached with age and movement invalidation. Version 1.8.2 includes the responsive settings-menu layout and updated rounded controls alongside the existing rendering optimizations. Performance impact varies by scene and hardware; FPS improvements must be measured in-game rather than assumed.
+The section compiler reuses block-state reads within each section build and avoids repeated cache-index calculations. Visibility checks are reused for the current block, block-entity visibility is cached within a game tick, and mob occlusion results are cached with age and movement invalidation. Version 2.0 includes the responsive settings-menu layout and updated rounded controls alongside the existing rendering optimizations. Performance impact varies by scene and hardware; FPS improvements must be measured in-game rather than assumed.
 
 All optimizations retain normal rendering as a fallback if visibility checks fail.
 
@@ -31,20 +31,20 @@ All optimizations retain normal rendering as a fallback if visibility checks fai
 
 On Windows, run `gradlew.bat build`. On macOS/Linux, run `./gradlew build`.
 
-The built mod jar will be `build/libs/ping-mod-26.3-1.8.2.jar`.
+The built mod jar will be `build/libs/ping-mod-26.3-2.0.jar`.
 
 ## Project details
 
-- Mod version: 1.8.2
+- Mod version: 2.0
 - Mod ID: `pingmod`
 - Minecraft: 26.3
 - Fabric Loader: 0.20.1
-- Fabric API: 0.166.2+26.3
+- Fabric API: 0.168.0+26.3
 - Java: 25
 
 ## Settings menu
 
-Version 1.8.2 includes a responsive settings screen designed to adapt to Minecraft's scaled GUI dimensions, with rounded controls and a separate description panel. Existing visibility and particle-culling toggles remain available.
+Version 2.0 includes a responsive settings screen designed to adapt to Minecraft's scaled GUI dimensions, with rounded controls and a separate description panel. Existing visibility and particle-culling toggles remain available.
 
 ## Adaptive memory management
 
@@ -57,3 +57,11 @@ Settings are stored in `config/pingmod-memory.properties`:
 - `low-heap-percent=65` sets the recovery threshold (30 to at least 5 points below the high threshold).
 
 This reduces client chunk demand; it does not change the launcher's JVM maximum heap. Multiplayer server TPS remains controlled by the server. Ping Mod's client-side optimizations can help local frame pacing and loading, but cannot speed up a remote server's simulation.
+
+
+## Bundled libraries and optimizations
+
+- **Lithium 0.26.4 (Minecraft 26.3 / Fabric):** game-logic optimizations. The Ping Mod settings shortcut controls only Lithium's entity-AI optimization group; all other Lithium optimizations remain enabled. Changes to that group require a restart.
+- **Cloth Config 26.3.161 (Fabric):** configuration-screen library used by mods that provide settings screens. It is not a gameplay optimization and has no performance toggle in Ping Mod.
+
+These bundled versions target Minecraft 26.3. Keep them aligned with the supported Minecraft version rather than replacing them with builds for another game release.

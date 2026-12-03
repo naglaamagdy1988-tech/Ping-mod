@@ -26,7 +26,7 @@ public final class CoveredBlocksScreen extends Screen {
   blockButton=header(b->blockOpen=!blockOpen); particleButton=header(b->particlesOpen=!particlesOpen); modsButton=header(b->modsOpen=!modsOpen);
   addRenderableWidget(blockButton);addRenderableWidget(particleButton);addRenderableWidget(modsButton);
   controls.clear();
-  for(int i=0;i<7;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;if(n<5){setValue(n,!getValue(n));v.setMessage(label(n));}}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
+  for(int i=0;i<7;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;if(n<5){setValue(n,!getValue(n));v.setMessage(label(n));}else if(n==5){LithiumToggle.toggle();}}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
   doneButton=Button.builder(Component.translatable("gui.done"),b->Minecraft.getInstance().gui.setScreen(parent)).bounds(x+18,doneY,contentW,row).build();doneButton.setAlpha(0);addRenderableWidget(doneButton);
  }
  private Button header(Button.OnPress action){Button b=Button.builder(Component.empty(),action).bounds(x+18,y+45,contentW,row+7).build();b.setAlpha(0);return b;}
@@ -38,7 +38,7 @@ public final class CoveredBlocksScreen extends Screen {
  @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float pt){
   layout();int bx=x+18, bw=contentW, headH=row+7;
   int by=y+42, py=by+headH+gap+(int)(4*(row+gap)*blockAnim), myy=py+headH+gap+(int)((row+gap)*particleAnim);
-  int contentBottom=myy+headH+gap+(int)(4*(row+gap)*modsAnim), viewportBottom=doneY-12;
+  int contentBottom=myy+headH+gap+(int)(2*(row+gap)*modsAnim), viewportBottom=doneY-12;
   maxScroll=Math.max(0,contentBottom-viewportBottom); scrollOffset=Math.max(0,Math.min(scrollOffset,maxScroll)); int sy=scrollOffset;
   position(blockButton,bx,by-sy,bw,headH);position(particleButton,bx,py-sy,bw,headH);position(modsButton,bx,myy-sy,bw,headH);
   int[] yy={by+headH+gap,by+headH+gap+row+gap,by+headH+gap+2*(row+gap),by+headH+gap+3*(row+gap),py+headH+gap};
@@ -54,12 +54,12 @@ public final class CoveredBlocksScreen extends Screen {
   drawHeader(g,"MODS",bx,myy-sy,bw,headH,modsAnim,mx,my);
   for(int i=0;i<4;i++)drawSetting(g,bx,yy[i]-sy,bw,row,i,blockAnim,mx,my);
   drawSetting(g,bx,yy[4]-sy,bw,row,4,particleAnim,mx,my);
-  String[] names={"Lithium","Cloth Config"};
+  String[] names={"Lithium Optimized: "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Cloth Config"};
   if(modsAnim>.01f)for(int i=0;i<names.length;i++){int itemY=myy-sy+headH+gap+(int)(i*(row+gap)*modsAnim);rounded(g,bx,itemY,bw,row,alpha(0xFF303030,modsAnim));g.centeredText(font,Component.literal(names[i]),bx+bw/2,itemY+(row-8)/2,alpha(0xFFFFFFFF,modsAnim));}
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.centeredText(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);
   g.centeredText(font,Component.literal("DESCRIPTION"),descX+descW/2,y+34,0xFFFF6666);
-  String[] desc={"Caches block states during chunk-section compilation.","Checks all six neighboring faces before skipping a block.","Controls culling of covered block entities.","Controls mob occlusion while preserving spectator visibility.","Culls supported distant particles while simulation continues.","Bundled performance optimization mod. Improves game performance by optimizing game logic and world updates.","Bundled configuration library used by mods that provide configurable settings."};
+  String[] desc={"Caches block states during chunk-section compilation.","Checks all six neighboring faces before skipping a block.","Controls culling of covered block entities.","Controls mob occlusion while preserving spectator visibility.","Culls supported distant particles while simulation continues.","Controls Lithium AI optimizations. Changes are saved to config/lithium.properties and require a Minecraft restart; other Lithium optimizations remain enabled.","Bundled configuration library used by mods that provide configurable settings."};
   String d=selected<desc.length?desc[selected]:"Choose a setting to see its description.";int ty=y+66;
   for(net.minecraft.util.FormattedCharSequence line:font.split(Component.literal(d),descW-24)){g.centeredText(font,line,descX+descW/2,ty,0xFFEAEAEA);ty+=font.lineHeight+4;}
  }

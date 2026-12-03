@@ -26,7 +26,7 @@ public final class CoveredBlocksScreen extends Screen {
   blockButton=header(b->blockOpen=!blockOpen); particleButton=header(b->particlesOpen=!particlesOpen); modsButton=header(b->modsOpen=!modsOpen);
   addRenderableWidget(blockButton);addRenderableWidget(particleButton);addRenderableWidget(modsButton);
   controls.clear();
-  for(int i=0;i<5;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;setValue(n,!getValue(n));v.setMessage(label(n));}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
+  for(int i=0;i<7;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;if(n<5){setValue(n,!getValue(n));v.setMessage(label(n));}}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
   doneButton=Button.builder(Component.translatable("gui.done"),b->Minecraft.getInstance().gui.setScreen(parent)).bounds(x+18,doneY,contentW,row).build();doneButton.setAlpha(0);addRenderableWidget(doneButton);
  }
  private Button header(Button.OnPress action){Button b=Button.builder(Component.empty(),action).bounds(x+18,y+45,contentW,row+7).build();b.setAlpha(0);return b;}
@@ -43,6 +43,7 @@ public final class CoveredBlocksScreen extends Screen {
   position(blockButton,bx,by-sy,bw,headH);position(particleButton,bx,py-sy,bw,headH);position(modsButton,bx,myy-sy,bw,headH);
   int[] yy={by+headH+gap,by+headH+gap+row+gap,by+headH+gap+2*(row+gap),by+headH+gap+3*(row+gap),py+headH+gap};
   for(int i=0;i<5;i++){Button b=controls.get(i);position(b,bx,yy[i]-sy,bw,row);b.setMessage(label(i));b.active=i<4?blockAnim>.97f:particleAnim>.97f;}
+  for(int i=0;i<2;i++){Button b=controls.get(5+i);position(b,bx,myy-sy+headH+gap+i*(row+gap),bw,row);b.active=modsAnim>.97f;}
   position(doneButton,bx,doneY,bw,row);
   rounded(g,x,y,w,h,0xD0181818);rounded(g,descX,y+12,descW,h-24,0xE0101010);
   super.extractRenderState(g,mx,my,pt);
@@ -58,8 +59,8 @@ public final class CoveredBlocksScreen extends Screen {
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.centeredText(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);
   g.centeredText(font,Component.literal("DESCRIPTION"),descX+descW/2,y+34,0xFFFF6666);
-  String[] desc={"Bundled performance optimization mod. Improves game performance by optimizing game logic and world updates.","Bundled configuration library used by mods that provide configurable settings."};
-  String d=selected>=5&&selected<5+desc.length?desc[selected-5]:(selected<5?"Choose a setting to see its description.":"Bundled mod information.");int ty=y+66;
+  String[] desc={"Caches block states during chunk-section compilation.","Checks all six neighboring faces before skipping a block.","Controls culling of covered block entities.","Controls mob occlusion while preserving spectator visibility.","Culls supported distant particles while simulation continues.","Bundled performance optimization mod. Improves game performance by optimizing game logic and world updates.","Bundled configuration library used by mods that provide configurable settings."};
+  String d=selected<desc.length?desc[selected]:"Choose a setting to see its description.";int ty=y+66;
   for(net.minecraft.util.FormattedCharSequence line:font.split(Component.literal(d),descW-24)){g.centeredText(font,line,descX+descW/2,ty,0xFFEAEAEA);ty+=font.lineHeight+4;}
  }
  @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical){

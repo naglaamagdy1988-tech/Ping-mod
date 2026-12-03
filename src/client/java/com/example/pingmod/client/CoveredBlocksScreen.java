@@ -38,7 +38,7 @@ public final class CoveredBlocksScreen extends Screen {
  @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float pt){
   layout();int bx=x+18, bw=contentW, headH=row+7;
   int by=y+42, py=by+headH+gap+(int)(4*(row+gap)*blockAnim), myy=py+headH+gap+(int)((row+gap)*particleAnim);
-  int contentBottom=myy+headH+gap+(int)(2*(row+gap)*modsAnim), viewportBottom=doneY-12;
+  int contentBottom=myy+headH+gap+(int)(3*(row+gap)*modsAnim), viewportBottom=doneY-12;
   maxScroll=Math.max(0,contentBottom-viewportBottom); scrollOffset=Math.max(0,Math.min(scrollOffset,maxScroll)); int sy=scrollOffset;
   position(blockButton,bx,by-sy,bw,headH);position(particleButton,bx,py-sy,bw,headH);position(modsButton,bx,myy-sy,bw,headH);
   int[] yy={by+headH+gap,by+headH+gap+row+gap,by+headH+gap+2*(row+gap),by+headH+gap+3*(row+gap),py+headH+gap};
@@ -54,12 +54,12 @@ public final class CoveredBlocksScreen extends Screen {
   drawHeader(g,"MODS",bx,myy-sy,bw,headH,modsAnim,mx,my);
   for(int i=0;i<4;i++)drawSetting(g,bx,yy[i]-sy,bw,row,i,blockAnim,mx,my);
   drawSetting(g,bx,yy[4]-sy,bw,row,4,particleAnim,mx,my);
-  String[] names={"Chunk Optimization: "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Configuration Support"};
+  String[] names={"Chunk Optimization: "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Configuration Support","Memory & Startup Optimization"};
   if(modsAnim>.01f)for(int i=0;i<names.length;i++){int itemY=myy-sy+headH+gap+(int)(i*(row+gap)*modsAnim);rounded(g,bx,itemY,bw,row,alpha(0xFF303030,modsAnim));g.centeredText(font,Component.literal(names[i]),bx+bw/2,itemY+(row-8)/2,alpha(0xFFFFFFFF,modsAnim));}
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.centeredText(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);
   g.centeredText(font,Component.literal("DESCRIPTION"),descX+descW/2,y+34,0xFFFF6666);
-  String[] desc={"Caches block states while compiling chunk sections.","Checks all six neighboring faces before skipping a block.","Controls whether fully covered block entities are culled.","Controls mob occlusion while keeping mobs visible in spectator mode.","Skips rendering supported distant particles while their simulation continues.","Enables or disables Lithium’s chunk-related optimization setting. Changes are saved to config/lithium.properties and require a Minecraft restart; other Lithium optimizations remain enabled.","Provides configuration-screen support for mods that use this library. It is not a gameplay optimization or a performance toggle."};
+  String[] desc={"Caches block states while compiling chunk sections.","Checks all six neighboring faces before skipping a block.","Controls whether fully covered block entities are culled.","Controls mob occlusion while keeping mobs visible in spectator mode.","Skips rendering supported distant particles while their simulation continues.","Enables or disables Lithium’s chunk-related optimization setting. Changes are saved to config/lithium.properties and require a Minecraft restart; other Lithium optimizations remain enabled.","Provides configuration-screen support for mods that use this library. It is not a gameplay optimization or a performance toggle.","Applies additional memory, loading, and general performance optimizations through a separate bundled mod. Its settings are managed by that mod."};
   String d=selected<desc.length?desc[selected]:"Choose a setting to see its description.";int ty=y+66;
   for(net.minecraft.util.FormattedCharSequence line:font.split(Component.literal(d),descW-24)){g.centeredText(font,line,descX+descW/2,ty,0xFFEAEAEA);ty+=font.lineHeight+4;}
  }

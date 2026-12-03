@@ -63,6 +63,7 @@ This reduces client chunk demand; it does not change the launcher's JVM maximum 
 
 - **Lithium 0.26.4 (Minecraft 26.3 / Fabric):** game-logic optimizations. The Ping Mod settings shortcut controls only Lithium's entity-AI optimization group; all other Lithium optimizations remain enabled. Changes to that group require a restart.
 - **Cloth Config 26.3.161 (Fabric):** configuration-screen library used by mods that provide settings screens. It is not a gameplay optimization and has no performance toggle in Ping Mod.
+- **ModernFix-mVUS 5.27.20-build.2 (Fabric / Minecraft 26.3):** bundled launch, memory, and general performance optimizations. This is a separate nested mod; its own configuration controls are managed by ModernFix. Performance and launch-time effects depend on the system and mod set, so compare measured launch times rather than assuming a gain.
 - **ModernFix 5.27.20-build.2 (Fabric / Minecraft 26.3):** bundled performance and memory-use optimization mod. It is included as a separate mod, not merged into Ping Mod; its own mixins and configuration remain managed by ModernFix.
 
 These bundled versions target Minecraft 26.3. Keep them aligned with the supported Minecraft version rather than replacing them with builds for another game release.

@@ -53,13 +53,13 @@ public final class CoveredBlocksScreen extends Screen {
   drawHeader(g,"MODS",bx,myy-sy,bw,headH,modsAnim,mx,my);
   for(int i=0;i<4;i++)drawSetting(g,bx,yy[i]-sy,bw,row,i,blockAnim,mx,my);
   drawSetting(g,bx,yy[4]-sy,bw,row,4,particleAnim,mx,my);
-  String[] names={"Chunk Performance","Memory Fix","Game Optimization","Extra Culling"};
-  if(modsAnim>.01f)for(int i=0;i<4;i++){int itemY=myy-sy+headH+gap+(int)(i*(row+gap)*modsAnim);rounded(g,bx,itemY,bw,row,alpha(0xFF303030,modsAnim));g.drawCenteredString(font,Component.literal(names[i]+"  ·  Coming soon"),bx+bw/2,itemY+(row-8)/2,alpha(0xFFFFFFFF,modsAnim));}
+  String[] names={"Lithium","Cloth Config"};
+  if(modsAnim>.01f)for(int i=0;i<names.length;i++){int itemY=myy-sy+headH+gap+(int)(i*(row+gap)*modsAnim);rounded(g,bx,itemY,bw,row,alpha(0xFF303030,modsAnim));g.drawCenteredString(font,Component.literal(names[i]),bx+bw/2,itemY+(row-8)/2,alpha(0xFFFFFFFF,modsAnim));}
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.drawCenteredString(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);
   g.drawCenteredString(font,Component.literal("DESCRIPTION"),descX+descW/2,y+34,0xFFFF6666);
-  String[] desc={"Caches block states during chunk-section compilation.","Checks all six neighboring faces before skipping a block.","Controls culling of covered block entities.","Controls mob occlusion while preserving spectator visibility.","Culls supported distant particles while simulation continues."};
-  String d=selected<desc.length?desc[selected]:"Choose a setting to see its description.";int ty=y+66;
+  String[] desc={"Bundled performance optimization mod. Improves game performance by optimizing game logic and world updates.","Bundled configuration library used by mods that provide configurable settings."};
+  String d=selected>=5&&selected<5+desc.length?desc[selected-5]:(selected<5?"Choose a setting to see its description.":"Bundled mod information.");int ty=y+66;
   for(net.minecraft.util.FormattedCharSequence line:font.split(Component.literal(d),descW-24)){g.drawCenteredString(font,line,descX+descW/2,ty,0xFFEAEAEA);ty+=font.lineHeight+4;}
  }
  @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical){

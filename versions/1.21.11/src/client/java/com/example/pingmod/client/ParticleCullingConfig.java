@@ -19,6 +19,7 @@ public final class ParticleCullingConfig {
     private static final double MAX_RENDER_DISTANCE_SQUARED = MAX_RENDER_DISTANCE * MAX_RENDER_DISTANCE;
 
     private static volatile boolean enabled = true;
+    private static volatile PlayerPosition playerPosition;
     private static Path configPath;
 
     private ParticleCullingConfig() {
@@ -51,25 +52,36 @@ public final class ParticleCullingConfig {
         save();
     }
 
+    /** Refreshes player coordinates once per client tick for the particle hot path. */
+    public static void updatePlayerPosition(Minecraft client) {
+        if (client.player == null) {
+            playerPosition = null;
+            return;
+        }
+        playerPosition = new PlayerPosition(client.player.getX(), client.player.getY(), client.player.getZ());
+    }
+
     public static boolean shouldCull(SingleQuadParticle particle) {
-        Minecraft client = Minecraft.getInstance();
-        if (!enabled || client.player == null) {
+        if (!enabled) {
+            return false;
+        }
+        PlayerPosition position = playerPosition;
+        if (position == null) {
             return false;
         }
 
         AABB bounds = particle.getBoundingBox();
-        double playerX = client.player.getX();
-        double playerY = client.player.getY();
-        double playerZ = client.player.getZ();
-
-        double dx = playerX < bounds.minX ? bounds.minX - playerX
-            : playerX > bounds.maxX ? playerX - bounds.maxX : 0.0;
-        double dy = playerY < bounds.minY ? bounds.minY - playerY
-            : playerY > bounds.maxY ? playerY - bounds.maxY : 0.0;
-        double dz = playerZ < bounds.minZ ? bounds.minZ - playerZ
-            : playerZ > bounds.maxZ ? playerZ - bounds.maxZ : 0.0;
+        double dx = position.x < bounds.minX ? bounds.minX - position.x
+            : position.x > bounds.maxX ? position.x - bounds.maxX : 0.0;
+        double dy = position.y < bounds.minY ? bounds.minY - position.y
+            : position.y > bounds.maxY ? position.y - bounds.maxY : 0.0;
+        double dz = position.z < bounds.minZ ? bounds.minZ - position.z
+            : position.z > bounds.maxZ ? position.z - bounds.maxZ : 0.0;
 
         return dx * dx + dy * dy + dz * dz > MAX_RENDER_DISTANCE_SQUARED;
+    }
+
+    private record PlayerPosition(double x, double y, double z) {
     }
 
     private static void save() {

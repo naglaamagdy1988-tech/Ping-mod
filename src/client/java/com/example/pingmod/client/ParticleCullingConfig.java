@@ -19,6 +19,11 @@ public final class ParticleCullingConfig {
     private static final double MAX_RENDER_DISTANCE_SQUARED = MAX_RENDER_DISTANCE * MAX_RENDER_DISTANCE;
 
     private static volatile boolean enabled = true;
+    // Updated once per client tick instead of querying Minecraft/player state for every particle.
+    private static volatile boolean playerPositionAvailable;
+    private static volatile double playerX;
+    private static volatile double playerY;
+    private static volatile double playerZ;
     private static Path configPath;
 
     private ParticleCullingConfig() {
@@ -51,16 +56,24 @@ public final class ParticleCullingConfig {
         save();
     }
 
+    /** Refreshes the player position once per tick for the per-particle hot path. */
+    public static void updatePlayerPosition(Minecraft client) {
+        if (client.player == null) {
+            playerPositionAvailable = false;
+            return;
+        }
+        playerX = client.player.getX();
+        playerY = client.player.getY();
+        playerZ = client.player.getZ();
+        playerPositionAvailable = true;
+    }
+
     public static boolean shouldCull(SingleQuadParticle particle) {
-        Minecraft client = Minecraft.getInstance();
-        if (!enabled || client.player == null) {
+        if (!enabled || !playerPositionAvailable) {
             return false;
         }
 
         AABB bounds = particle.getBoundingBox();
-        double playerX = client.player.getX();
-        double playerY = client.player.getY();
-        double playerZ = client.player.getZ();
 
         double dx = playerX < bounds.minX ? bounds.minX - playerX
             : playerX > bounds.maxX ? playerX - bounds.maxX : 0.0;

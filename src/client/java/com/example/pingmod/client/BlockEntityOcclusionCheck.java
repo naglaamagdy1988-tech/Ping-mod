@@ -24,14 +24,14 @@ public final class BlockEntityOcclusionCheck {
     public static void clearCache() {
         OCCLUSION_CACHE.remove();
         NEIGHBOR_POS.remove();
-        currentLevel = null;
         currentGameTime = 0L;
+        currentLevel = null;
     }
 
     /** Publishes the current world tick once instead of querying it for every block entity. */
     public static void updateContext(Level level) {
-        currentLevel = level;
         currentGameTime = level == null ? 0L : level.getGameTime();
+        currentLevel = level;
     }
 
     public static boolean isFullyOccluded(BlockEntity blockEntity) {

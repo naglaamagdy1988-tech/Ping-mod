@@ -18,11 +18,14 @@ public final class VisibilityConfig {
     private static final String SIX_FACE_KEY = "six-face-block-check";
     private static final String BLOCK_ENTITY_KEY = "block-entity-culling";
     private static final String MOB_KEY = "mob-occlusion";
+    private static final String INVENTORY_CACHE_KEY = "inventory-static-layer-cache";
 
     private static volatile boolean sectionRenderCacheEnabled = true;
     private static volatile boolean sixFaceBlockCheckEnabled = true;
     private static volatile boolean blockEntityCullingEnabled = true;
     private static volatile boolean mobOcclusionEnabled = true;
+    // Experimental static inventory layer caching is opt-in and defaults to OFF.
+    private static volatile boolean inventoryStaticLayerCacheEnabled = false;
     private static volatile boolean playerPresent;
     private static volatile boolean spectator;
     private static Path configPath;
@@ -45,6 +48,7 @@ public final class VisibilityConfig {
             sixFaceBlockCheckEnabled = Boolean.parseBoolean(properties.getProperty(SIX_FACE_KEY, Boolean.toString(legacy)));
             blockEntityCullingEnabled = Boolean.parseBoolean(properties.getProperty(BLOCK_ENTITY_KEY, Boolean.toString(legacy)));
             mobOcclusionEnabled = Boolean.parseBoolean(properties.getProperty(MOB_KEY, Boolean.toString(legacy)));
+            inventoryStaticLayerCacheEnabled = Boolean.parseBoolean(properties.getProperty(INVENTORY_CACHE_KEY, "false"));
         } catch (IOException | IllegalArgumentException exception) {
             PingMod.LOGGER.warn("Could not read Ping Mod settings from {}.", source, exception);
             applyLegacyDefault(true);
@@ -63,6 +67,7 @@ public final class VisibilityConfig {
     public static boolean isSixFaceBlockCheckEnabled() { return sixFaceBlockCheckEnabled; }
     public static boolean isBlockEntityCullingEnabled() { return blockEntityCullingEnabled; }
     public static boolean isMobOcclusionEnabled() { return mobOcclusionEnabled; }
+    public static boolean isInventoryStaticLayerCacheEnabled() { return inventoryStaticLayerCacheEnabled; }
 
     // Compatibility aliases for older menu/integration code.
     public static boolean isEnabled() { return sixFaceBlockCheckEnabled; }
@@ -111,6 +116,7 @@ public final class VisibilityConfig {
         properties.setProperty(SIX_FACE_KEY, Boolean.toString(sixFaceBlockCheckEnabled));
         properties.setProperty(BLOCK_ENTITY_KEY, Boolean.toString(blockEntityCullingEnabled));
         properties.setProperty(MOB_KEY, Boolean.toString(mobOcclusionEnabled));
+        properties.setProperty(INVENTORY_CACHE_KEY, Boolean.toString(inventoryStaticLayerCacheEnabled));
         try {
             Files.createDirectories(configPath.getParent());
             if (Files.exists(configPath)) Files.copy(configPath, backupPath(), StandardCopyOption.REPLACE_EXISTING);

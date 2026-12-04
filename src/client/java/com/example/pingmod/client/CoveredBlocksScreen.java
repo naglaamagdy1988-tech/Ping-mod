@@ -43,7 +43,8 @@ public final class CoveredBlocksScreen extends Screen {
   position(blockButton,bx,by-sy,bw,headH);position(particleButton,bx,py-sy,bw,headH);position(modsButton,bx,myy-sy,bw,headH);
   int[] yy={by+headH+gap,by+headH+gap+row+gap,by+headH+gap+2*(row+gap),by+headH+gap+3*(row+gap),py+headH+gap};
   for(int i=0;i<5;i++){Button b=controls.get(i);position(b,bx,yy[i]-sy,bw,row);b.setMessage(label(i));b.active=i<4?blockAnim>.97f:particleAnim>.97f;}
-  Button lithiumControl=controls.get(5);position(lithiumControl,bx,myy-sy+headH+gap,bw,row);lithiumControl.active=modsAnim>.97f;\n  Button inventoryCacheControl=controls.get(6);position(inventoryCacheControl,bx,myy-sy+headH+gap+row+gap,bw,row);inventoryCacheControl.setMessage(label(6));inventoryCacheControl.active=modsAnim>.97f;
+  Button lithiumControl=controls.get(5);position(lithiumControl,bx,myy-sy+headH+gap,bw,row);lithiumControl.active=modsAnim>.97f;
+  Button inventoryCacheControl=controls.get(6);position(inventoryCacheControl,bx,myy-sy+headH+gap+row+gap,bw,row);inventoryCacheControl.setMessage(label(6));inventoryCacheControl.active=modsAnim>.97f;
   position(doneButton,bx,doneY,bw,row);
   rounded(g,x,y,w,h,0xD0181818);rounded(g,descX,y+12,descW,h-24,0xE0101010);
   super.extractRenderState(g,mx,my,pt);

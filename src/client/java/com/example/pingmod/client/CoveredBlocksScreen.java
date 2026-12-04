@@ -26,15 +26,15 @@ public final class CoveredBlocksScreen extends Screen {
   blockButton=header(b->blockOpen=!blockOpen); particleButton=header(b->particlesOpen=!particlesOpen); modsButton=header(b->modsOpen=!modsOpen);
   addRenderableWidget(blockButton);addRenderableWidget(particleButton);addRenderableWidget(modsButton);
   controls.clear();
-  for(int i=0;i<6;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;if(n<5){setValue(n,!getValue(n));v.setMessage(label(n));}else if(n==5){LithiumToggle.enable();}}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
+  for(int i=0;i<7;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;if(n<5 || n==6){setValue(n,!getValue(n));v.setMessage(label(n));}else if(n==5){LithiumToggle.enable();}}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
   doneButton=Button.builder(Component.translatable("gui.done"),b->Minecraft.getInstance().gui.setScreen(parent)).bounds(x+18,doneY,contentW,row).build();doneButton.setAlpha(0);addRenderableWidget(doneButton);
  }
  private Button header(Button.OnPress action){Button b=Button.builder(Component.empty(),action).bounds(x+18,y+45,contentW,row+7).build();b.setAlpha(0);return b;}
  @Override public void tick(){super.tick();blockAnim=step(blockAnim,blockOpen);particleAnim=step(particleAnim,particlesOpen);modsAnim=step(modsAnim,modsOpen);}
  private static float step(float v,boolean open){float d=(open?1:0)-v;return Math.abs(d)<.018f?(open?1:0):v+d*.30f;}
- private boolean getValue(int i){return switch(i){case 0->VisibilityConfig.isSectionRenderCacheEnabled();case 1->VisibilityConfig.isSixFaceBlockCheckEnabled();case 2->VisibilityConfig.isBlockEntityCullingEnabled();case 3->VisibilityConfig.isMobOcclusionEnabled();default->ParticleCullingConfig.isEnabled();};}
- private void setValue(int i,boolean v){switch(i){case 0->VisibilityConfig.setSectionRenderCacheEnabled(v);case 1->VisibilityConfig.setSixFaceBlockCheckEnabled(v);case 2->VisibilityConfig.setBlockEntityCullingEnabled(v);case 3->VisibilityConfig.setMobOcclusionEnabled(v);default->ParticleCullingConfig.setEnabled(v);}}
- private Component label(int i){String k=switch(i){case 0->"options.pingmod.sectionRenderCache";case 1->"options.pingmod.sixFaceBlockCheck";case 2->"options.pingmod.blockEntityCulling";case 3->"options.pingmod.mobOcclusion";default->"options.pingmod.particleCulling";};return Component.translatable(k+(getValue(i)?".on":".off"));}
+ private boolean getValue(int i){return switch(i){case 0->VisibilityConfig.isSectionRenderCacheEnabled();case 1->VisibilityConfig.isSixFaceBlockCheckEnabled();case 2->VisibilityConfig.isBlockEntityCullingEnabled();case 3->VisibilityConfig.isMobOcclusionEnabled();case 6->VisibilityConfig.isInventoryStaticLayerCacheEnabled();default->ParticleCullingConfig.isEnabled();};}
+ private void setValue(int i,boolean v){switch(i){case 0->VisibilityConfig.setSectionRenderCacheEnabled(v);case 1->VisibilityConfig.setSixFaceBlockCheckEnabled(v);case 2->VisibilityConfig.setBlockEntityCullingEnabled(v);case 3->VisibilityConfig.setMobOcclusionEnabled(v);case 6->VisibilityConfig.setInventoryStaticLayerCacheEnabled(v);default->ParticleCullingConfig.setEnabled(v);}}
+ private Component label(int i){String k=switch(i){case 0->"options.pingmod.sectionRenderCache";case 1->"options.pingmod.sixFaceBlockCheck";case 2->"options.pingmod.blockEntityCulling";case 3->"options.pingmod.mobOcclusion";case 6->"options.pingmod.inventoryStaticLayerCache";default->"options.pingmod.particleCulling";};return Component.translatable(k+(getValue(i)?".on":".off"));}
  @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float pt){
   layout();int bx=x+18, bw=contentW, headH=row+7;
   int by=y+42, py=by+headH+gap+(int)(4*(row+gap)*blockAnim), myy=py+headH+gap+(int)((row+gap)*particleAnim);
@@ -43,7 +43,7 @@ public final class CoveredBlocksScreen extends Screen {
   position(blockButton,bx,by-sy,bw,headH);position(particleButton,bx,py-sy,bw,headH);position(modsButton,bx,myy-sy,bw,headH);
   int[] yy={by+headH+gap,by+headH+gap+row+gap,by+headH+gap+2*(row+gap),by+headH+gap+3*(row+gap),py+headH+gap};
   for(int i=0;i<5;i++){Button b=controls.get(i);position(b,bx,yy[i]-sy,bw,row);b.setMessage(label(i));b.active=i<4?blockAnim>.97f:particleAnim>.97f;}
-  Button lithiumControl=controls.get(5);position(lithiumControl,bx,myy-sy+headH+gap,bw,row);lithiumControl.active=modsAnim>.97f;
+  Button lithiumControl=controls.get(5);position(lithiumControl,bx,myy-sy+headH+gap,bw,row);lithiumControl.active=modsAnim>.97f;\n  Button inventoryCacheControl=controls.get(6);position(inventoryCacheControl,bx,myy-sy+headH+gap+row+gap,bw,row);inventoryCacheControl.setMessage(label(6));inventoryCacheControl.active=modsAnim>.97f;
   position(doneButton,bx,doneY,bw,row);
   rounded(g,x,y,w,h,0xD0181818);rounded(g,descX,y+12,descW,h-24,0xE0101010);
   super.extractRenderState(g,mx,my,pt);
@@ -59,7 +59,7 @@ public final class CoveredBlocksScreen extends Screen {
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.centeredText(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);
   g.centeredText(font,Component.literal("DESCRIPTION"),descX+descW/2,y+34,0xFFFF6666);
-  String[] desc={"Caches block states while compiling chunk sections.","Checks all six neighboring faces before skipping a block.","Controls whether fully covered block entities are culled.","Controls mob occlusion while keeping mobs visible in spectator mode.","Skips rendering supported distant particles while their simulation continues.","Keeps Lithium’s AI optimizations enabled. The setting is saved to config/lithium.properties; restart Minecraft for the change to take effect.","Provides configuration-screen support for mods that use this library. It is not a gameplay optimization or a performance toggle.","Applies additional memory, loading, and general performance optimizations through a separate bundled mod. Its settings are managed by that mod."};
+  String[] desc={"Caches block states while compiling chunk sections.","Checks all six neighboring faces before skipping a block.","Controls whether fully covered block entities are culled.","Controls mob occlusion while keeping mobs visible in spectator mode.","Skips rendering supported distant particles while their simulation continues.","Caches static inventory-screen layers when enabled. Dynamic item icons, counts, durability, tooltips, and highlights remain live; disabled by default and experimental."","Keeps Lithium’s AI optimizations enabled. The setting is saved to config/lithium.properties; restart Minecraft for the change to take effect.","Provides configuration-screen support for mods that use this library. It is not a gameplay optimization or a performance toggle.","Applies additional memory, loading, and general performance optimizations through a separate bundled mod. Its settings are managed by that mod."};
   String d=selected<desc.length?desc[selected]:"Choose a setting to see its description.";int ty=y+66;
   for(net.minecraft.util.FormattedCharSequence line:font.split(Component.literal(d),descW-24)){g.centeredText(font,line,descX+descW/2,ty,0xFFEAEAEA);ty+=font.lineHeight+4;}
  }

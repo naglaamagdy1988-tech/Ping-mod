@@ -1,0 +1,11 @@
+ImmediatelyFast is bundled as an unmodified nested Fabric mod in Ping Mod 2.0.
+
+Project and source code: https://github.com/RaphiMC/ImmediatelyFast
+Modrinth project: https://modrinth.com/mod/immediatelyfast
+License: GNU Lesser General Public License, version 3 or later (LGPL-3.0-or-later).
+
+Bundled upstream releases:
+- Minecraft 26.3 Fabric: ImmediatelyFast 1.17.1 (Modrinth version 3MP9UR23)
+- Minecraft 1.21.11 Fabric: ImmediatelyFast 1.14.3 (Modrinth version 4EwhsTu7)
+
+The corresponding source code and license are available from the upstream project. The bundled mod is not modified by Ping Mod.

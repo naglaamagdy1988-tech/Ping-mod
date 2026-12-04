@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 public final class MobOcclusionCheck {
     private static final double[] EDGE_SAMPLE_POINTS = {0.15, 0.85};
     private static final long MAX_RESULT_AGE_TICKS = 8;
+    private static final int REFRESH_SLOT_MASK = (int) MAX_RESULT_AGE_TICKS - 1;
     private static final long CACHE_PRUNE_INTERVAL_TICKS = 20;
     private static final long CACHE_ENTRY_MAX_IDLE_TICKS = 100;
     // Bound retained entity references in worlds with heavy entity churn.
@@ -24,6 +25,7 @@ public final class MobOcclusionCheck {
     private static Level cachedLevel;
     private static long cachedGameTime = Long.MIN_VALUE;
     private static long lastPruneGameTime = Long.MIN_VALUE;
+    private static boolean playerAvailable;
 
     private MobOcclusionCheck() {
     }
@@ -33,19 +35,19 @@ public final class MobOcclusionCheck {
         cachedLevel = null;
         cachedGameTime = Long.MIN_VALUE;
         lastPruneGameTime = Long.MIN_VALUE;
+        playerAvailable = false;
     }
 
-    public static boolean isFullyOccluded(Entity entity, double cameraX, double cameraY, double cameraZ) {
-        if (!(entity instanceof Mob mob)) {
-            return false;
-        }
-
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.level == null || mob.level() != client.level) {
-            return false;
-        }
-
+    /** Updates world time and prunes idle cache entries once per tick. */
+    public static void updateContext(Minecraft client) {
         Level level = client.level;
+        if (client.player == null || level == null) {
+            if (playerAvailable || cachedLevel != null) {
+                clearCache();
+            }
+            return;
+        }
+
         long gameTime = level.getGameTime();
         if (cachedLevel != level || (cachedGameTime != Long.MIN_VALUE && gameTime < cachedGameTime)) {
             OCCLUSION_CACHE.clear();
@@ -53,25 +55,52 @@ public final class MobOcclusionCheck {
             lastPruneGameTime = Long.MIN_VALUE;
         }
         cachedGameTime = gameTime;
+        playerAvailable = true;
 
         if (lastPruneGameTime == Long.MIN_VALUE || gameTime - lastPruneGameTime >= CACHE_PRUNE_INTERVAL_TICKS) {
             OCCLUSION_CACHE.entrySet().removeIf(entry ->
                 gameTime - entry.getValue().lastAccessGameTime > CACHE_ENTRY_MAX_IDLE_TICKS);
             lastPruneGameTime = gameTime;
         }
+    }
 
+    public static boolean isFullyOccluded(Entity entity, double cameraX, double cameraY, double cameraZ) {
+        if (!(entity instanceof Mob mob)) {
+            return false;
+        }
+
+        Level level = cachedLevel;
+        if (!playerAvailable || level == null || mob.level() != level) {
+            return false;
+        }
+
+        long gameTime = cachedGameTime;
         AABB bounds = mob.getBoundingBox();
         CachedResult cached = OCCLUSION_CACHE.get(entity);
-        if (cached != null && !cached.needsRefresh(bounds, cameraX, cameraY, cameraZ, gameTime)) {
+        boolean movementChanged = cached != null
+            && cached.needsMovementRefresh(bounds, cameraX, cameraY, cameraZ);
+        boolean ageExpired = cached == null || cached.needsAgeRefresh(gameTime);
+        if (cached != null && !movementChanged && !ageExpired) {
             cached.lastAccessGameTime = gameTime;
             return cached.fullyOccluded;
         }
 
+        // Movement/camera changes refresh immediately; age-only refreshes are staggered.
+        int refreshSlot = (int) gameTime & REFRESH_SLOT_MASK;
+        if (!movementChanged && (entity.getId() & REFRESH_SLOT_MASK) != refreshSlot) {
+            if (cached != null) {
+                cached.lastAccessGameTime = gameTime;
+                return cached.fullyOccluded;
+            }
+            return false;
+        }
+
+        if (cached == null && OCCLUSION_CACHE.size() >= MAX_CACHE_ENTRIES) {
+            return false;
+        }
+
         boolean fullyOccluded = checkFullyOccluded(mob, level, new Vec3(cameraX, cameraY, cameraZ));
         if (cached == null) {
-            if (OCCLUSION_CACHE.size() >= MAX_CACHE_ENTRIES) {
-                OCCLUSION_CACHE.clear();
-            }
             cached = new CachedResult();
             OCCLUSION_CACHE.put(entity, cached);
         }
@@ -171,11 +200,11 @@ public final class MobOcclusionCheck {
         private long lastAccessGameTime;
         private boolean fullyOccluded;
 
-        private boolean needsRefresh(AABB bounds, double cameraX, double cameraY, double cameraZ, long gameTime) {
-            if (gameTime - checkedGameTime >= MAX_RESULT_AGE_TICKS) {
-                return true;
-            }
+        private boolean needsAgeRefresh(long gameTime) {
+            return gameTime - checkedGameTime >= MAX_RESULT_AGE_TICKS;
+        }
 
+        private boolean needsMovementRefresh(AABB bounds, double cameraX, double cameraY, double cameraZ) {
             double currentCenterX = (bounds.minX + bounds.maxX) * 0.5;
             double currentCenterY = (bounds.minY + bounds.maxY) * 0.5;
             double currentCenterZ = (bounds.minZ + bounds.maxZ) * 0.5;

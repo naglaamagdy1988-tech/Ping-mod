@@ -30,7 +30,7 @@ abstract class HudEffectSortCacheMixin {
         method = "extractEffects",
         at = @At(
             value = "INVOKE",
-            target = "Lcom/google/common/collect/Ordering;sortedCopy(Ljava/lang/Iterable;)Lcom/google/common/collect/ImmutableList;"
+            target = "Lcom/google/common/collect/Ordering;sortedCopy(Ljava/lang/Iterable;)Ljava/util/List;"
         )
     )
     private List<MobEffectInstance> pingmod$reuseSortedEffects(

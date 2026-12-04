@@ -50,10 +50,11 @@ public final class BlockEntityOcclusionCheck {
         }
 
         boolean fullyOccluded = checkFullyOccluded(level, pos);
-        if (cache.results.size() >= MAX_CACHE_ENTRIES_PER_TICK) {
-            cache.results.clear();
+        // Keep existing hot entries when the cap is reached; clearing the whole map
+        // would make a dense scene recompute every block entity on every frame.
+        if (cache.results.size() < MAX_CACHE_ENTRIES_PER_TICK) {
+            cache.results.put(blockEntity, fullyOccluded);
         }
-        cache.results.put(blockEntity, fullyOccluded);
         return fullyOccluded;
     }
 

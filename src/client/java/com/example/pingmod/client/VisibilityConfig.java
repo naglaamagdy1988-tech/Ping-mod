@@ -98,6 +98,9 @@ public final class VisibilityConfig {
     public static void setMobOcclusionEnabled(boolean value) {
         if (mobOcclusionEnabled != value) { mobOcclusionEnabled = value; save(); }
     }
+    public static void setInventoryStaticLayerCacheEnabled(boolean value) {
+        if (inventoryStaticLayerCacheEnabled != value) { inventoryStaticLayerCacheEnabled = value; save(); }
+    }
 
     private static void updateRenderers() {
         Minecraft client = Minecraft.getInstance();

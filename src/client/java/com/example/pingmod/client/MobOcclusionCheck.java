@@ -17,6 +17,7 @@ public final class MobOcclusionCheck {
     // Bound retained entity references in worlds with heavy entity churn.
     private static final int MAX_CACHE_ENTRIES = 2048;
     private static final long MAX_RESULT_AGE_TICKS = 8;
+    private static final int REFRESH_SLOT_MASK = (int) MAX_RESULT_AGE_TICKS - 1;
     private static final Map<Entity, CachedResult> OCCLUSION_CACHE = new IdentityHashMap<>();
     private static Level cachedLevel;
     private static long cachedGameTime;
@@ -67,8 +68,8 @@ public final class MobOcclusionCheck {
 
         // Spread expensive visibility refreshes across ticks instead of raycasting
         // every mob on the same frame when their eight-tick caches expire together.
-        int refreshSlot = (int) Math.floorMod(gameTime, MAX_RESULT_AGE_TICKS);
-        if (Math.floorMod(entity.getId(), (int) MAX_RESULT_AGE_TICKS) != refreshSlot) {
+        int refreshSlot = (int) gameTime & REFRESH_SLOT_MASK;
+        if ((entity.getId() & REFRESH_SLOT_MASK) != refreshSlot) {
             return cached != null && cached.fullyOccluded;
         }
 

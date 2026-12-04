@@ -16,7 +16,7 @@ public final class MobOcclusionCheck {
     private static final double[] EDGE_SAMPLE_POINTS = {0.15, 0.85};
     // Bound retained entity references in worlds with heavy entity churn.
     private static final int MAX_CACHE_ENTRIES = 2048;
-    private static final double MOVEMENT_REFRESH_DISTANCE_SQUARED = 0.0625;
+    private static final long MAX_RESULT_AGE_TICKS = 8;
     private static final Map<Entity, CachedResult> OCCLUSION_CACHE = new IdentityHashMap<>();
     private static Level cachedLevel;
 
@@ -45,8 +45,9 @@ public final class MobOcclusionCheck {
         }
 
         AABB bounds = mob.getBoundingBox();
+        long gameTime = level.getGameTime();
         CachedResult cached = OCCLUSION_CACHE.get(entity);
-        if (cached != null && !cached.needsRefresh(bounds, cameraX, cameraY, cameraZ)) {
+        if (cached != null && !cached.needsRefresh(gameTime)) {
             return cached.fullyOccluded;
         }
 
@@ -58,7 +59,7 @@ public final class MobOcclusionCheck {
             cached = new CachedResult();
             OCCLUSION_CACHE.put(entity, cached);
         }
-        cached.update(bounds, cameraX, cameraY, cameraZ, fullyOccluded);
+        cached.update(bounds, cameraX, cameraY, cameraZ, gameTime, fullyOccluded);
         return fullyOccluded;
     }
 
@@ -141,54 +142,17 @@ public final class MobOcclusionCheck {
     }
 
     private static final class CachedResult {
-        private double centerX;
-        private double centerY;
-        private double centerZ;
-        private double width;
-        private double height;
-        private double depth;
-        private double cameraX;
-        private double cameraY;
-        private double cameraZ;
+        private long checkedGameTime;
         private boolean fullyOccluded;
 
-        private boolean needsRefresh(AABB bounds, double cameraX, double cameraY, double cameraZ) {
-            double currentCenterX = (bounds.minX + bounds.maxX) * 0.5;
-            double currentCenterY = (bounds.minY + bounds.maxY) * 0.5;
-            double currentCenterZ = (bounds.minZ + bounds.maxZ) * 0.5;
-            double dx = currentCenterX - centerX;
-            double dy = currentCenterY - centerY;
-            double dz = currentCenterZ - centerZ;
-            if (dx * dx + dy * dy + dz * dz >= MOVEMENT_REFRESH_DISTANCE_SQUARED) {
-                return true;
-            }
-
-            if (Math.abs((bounds.maxX - bounds.minX) - width) > 0.001
-                || Math.abs((bounds.maxY - bounds.minY) - height) > 0.001
-                || Math.abs((bounds.maxZ - bounds.minZ) - depth) > 0.001) {
-                return true;
-            }
-
-            double cameraDx = cameraX - this.cameraX;
-            double cameraDy = cameraY - this.cameraY;
-            double cameraDz = cameraZ - this.cameraZ;
-            return cameraDx * cameraDx + cameraDy * cameraDy + cameraDz * cameraDz
-                >= MOVEMENT_REFRESH_DISTANCE_SQUARED;
+        private boolean needsRefresh(long gameTime) {
+            return gameTime - checkedGameTime >= MAX_RESULT_AGE_TICKS;
         }
 
         private void update(AABB bounds, double cameraX, double cameraY, double cameraZ,
-                            boolean fullyOccluded) {
-            centerX = (bounds.minX + bounds.maxX) * 0.5;
-            centerY = (bounds.minY + bounds.maxY) * 0.5;
-            centerZ = (bounds.minZ + bounds.maxZ) * 0.5;
-            width = bounds.maxX - bounds.minX;
-            height = bounds.maxY - bounds.minY;
-            depth = bounds.maxZ - bounds.minZ;
-            this.cameraX = cameraX;
-            this.cameraY = cameraY;
-            this.cameraZ = cameraZ;
+                            long gameTime, boolean fullyOccluded) {
+            checkedGameTime = gameTime;
             this.fullyOccluded = fullyOccluded;
         }
-    }
 
 }

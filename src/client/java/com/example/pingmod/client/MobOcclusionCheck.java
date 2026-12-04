@@ -59,7 +59,7 @@ public final class MobOcclusionCheck {
             cached = new CachedResult();
             OCCLUSION_CACHE.put(entity, cached);
         }
-        cached.update(bounds, cameraX, cameraY, cameraZ, gameTime, fullyOccluded);
+        cached.update(gameTime, fullyOccluded);
         return fullyOccluded;
     }
 
@@ -149,10 +149,10 @@ public final class MobOcclusionCheck {
             return gameTime - checkedGameTime >= MAX_RESULT_AGE_TICKS;
         }
 
-        private void update(AABB bounds, double cameraX, double cameraY, double cameraZ,
-                            long gameTime, boolean fullyOccluded) {
+        private void update(long gameTime, boolean fullyOccluded) {
             checkedGameTime = gameTime;
             this.fullyOccluded = fullyOccluded;
         }
 
+}
 }

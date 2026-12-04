@@ -1,6 +1,5 @@
 package com.example.pingmod.mixin;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Ordering;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -9,6 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import java.util.List;
 
 /**
  * The vanilla HUD sorts active status effects during every rendered frame.
@@ -24,7 +24,7 @@ abstract class HudEffectSortCacheMixin {
     private int pingmod$cachedEffectsTick = Integer.MIN_VALUE;
 
     @Unique
-    private ImmutableList<MobEffectInstance> pingmod$sortedEffects = ImmutableList.of();
+    private List<MobEffectInstance> pingmod$sortedEffects = List.of();
 
     @Redirect(
         method = "extractEffects",
@@ -33,7 +33,7 @@ abstract class HudEffectSortCacheMixin {
             target = "Lcom/google/common/collect/Ordering;sortedCopy(Ljava/lang/Iterable;)Lcom/google/common/collect/ImmutableList;"
         )
     )
-    private ImmutableList<MobEffectInstance> pingmod$reuseSortedEffects(
+    private List<MobEffectInstance> pingmod$reuseSortedEffects(
         Ordering<MobEffectInstance> ordering,
         Iterable<MobEffectInstance> activeEffects
     ) {

@@ -9,7 +9,8 @@
     "BlockEntityRenderMixin",
     "ParticleCullingMixin",
     "accessor.OptionsSubScreenAccessor",
-    "VideoSettingsScreenMixin"
+    "VideoSettingsScreenMixin",
+    "DebugOverlayWidthCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1

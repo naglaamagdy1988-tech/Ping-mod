@@ -19,6 +19,8 @@ public final class MobOcclusionCheck {
     private static final long MAX_RESULT_AGE_TICKS = 8;
     private static final Map<Entity, CachedResult> OCCLUSION_CACHE = new IdentityHashMap<>();
     private static Level cachedLevel;
+    private static long cachedGameTime;
+    private static boolean playerAvailable;
 
     private MobOcclusionCheck() {
     }
@@ -26,6 +28,23 @@ public final class MobOcclusionCheck {
     public static void clearCache() {
         OCCLUSION_CACHE.clear();
         cachedLevel = null;
+        cachedGameTime = 0L;
+        playerAvailable = false;
+    }
+
+    /** Updates shared world/tick context once, outside the per-entity render hot path. */
+    public static void updateContext(Minecraft client) {
+        Level level = client.level;
+        if (client.player == null || level == null) {
+            clearCache();
+            return;
+        }
+        if (cachedLevel != level) {
+            OCCLUSION_CACHE.clear();
+            cachedLevel = level;
+        }
+        cachedGameTime = level.getGameTime();
+        playerAvailable = true;
     }
 
     public static boolean isFullyOccluded(Entity entity, double cameraX, double cameraY, double cameraZ) {
@@ -33,19 +52,12 @@ public final class MobOcclusionCheck {
             return false;
         }
 
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.level == null || mob.level() != client.level) {
+        Level level = cachedLevel;
+        if (!playerAvailable || level == null || mob.level() != level) {
             return false;
         }
 
-        Level level = client.level;
-        if (cachedLevel != level) {
-            OCCLUSION_CACHE.clear();
-            cachedLevel = level;
-        }
-
-        AABB bounds = mob.getBoundingBox();
-        long gameTime = level.getGameTime();
+        long gameTime = cachedGameTime;
         CachedResult cached = OCCLUSION_CACHE.get(entity);
         if (cached != null && !cached.needsRefresh(gameTime)) {
             return cached.fullyOccluded;

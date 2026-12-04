@@ -79,9 +79,7 @@ abstract class SectionCompilerMixin {
         )
     )
     private BlockState pingmod$reusePrefetchedBlockState(RenderSectionRegion region, BlockPos pos) {
-        if (!VisibilityConfig.isSectionRenderCacheEnabled()) {
-            return region.getBlockState(pos);
-        }
+        // The per-compile cache already handles the disabled/no-cache fallback.
         return CoveredBlockCheck.getCompileBlockState(region, pos);
     }
 

@@ -67,18 +67,18 @@ public final class ParticleCullingConfig {
     }
 
     public static boolean shouldCull(SingleQuadParticle particle) {
-        if (!enabled || !playerPositionAvailable) {
+        PlayerPosition position = playerPosition;
+        if (!enabled || position == null) {
             return false;
         }
 
         AABB bounds = particle.getBoundingBox();
-
-        double dx = playerX < bounds.minX ? bounds.minX - playerX
-            : playerX > bounds.maxX ? playerX - bounds.maxX : 0.0;
-        double dy = playerY < bounds.minY ? bounds.minY - playerY
-            : playerY > bounds.maxY ? playerY - bounds.maxY : 0.0;
-        double dz = playerZ < bounds.minZ ? bounds.minZ - playerZ
-            : playerZ > bounds.maxZ ? playerZ - bounds.maxZ : 0.0;
+        double dx = position.x < bounds.minX ? bounds.minX - position.x
+            : position.x > bounds.maxX ? position.x - bounds.maxX : 0.0;
+        double dy = position.y < bounds.minY ? bounds.minY - position.y
+            : position.y > bounds.maxY ? position.y - bounds.maxY : 0.0;
+        double dz = position.z < bounds.minZ ? bounds.minZ - position.z
+            : position.z > bounds.maxZ ? position.z - bounds.maxZ : 0.0;
 
         return dx * dx + dy * dy + dz * dz > MAX_RENDER_DISTANCE_SQUARED;
     }

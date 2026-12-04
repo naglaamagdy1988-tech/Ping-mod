@@ -26,7 +26,7 @@ public final class CoveredBlocksScreen extends Screen {
   blockButton=header(b->blockOpen=!blockOpen); particleButton=header(b->particlesOpen=!particlesOpen); modsButton=header(b->modsOpen=!modsOpen);
   addRenderableWidget(blockButton);addRenderableWidget(particleButton);addRenderableWidget(modsButton);
   controls.clear();
-  for(int i=0;i<6;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;if(n<5){setValue(n,!getValue(n));v.setMessage(label(n));}else if(n==5){LithiumToggle.toggle();}}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
+  for(int i=0;i<6;i++){final int n=i;Button b=Button.builder(Component.empty(),v->{selected=n;if(n<5){setValue(n,!getValue(n));v.setMessage(label(n));}else if(n==5){LithiumToggle.enable();}}).bounds(x+18,y+90,contentW,row).build();b.setAlpha(0);b.active=false;controls.add(b);addRenderableWidget(b);}
   doneButton=Button.builder(Component.translatable("gui.done"),b->Minecraft.getInstance().gui.setScreen(parent)).bounds(x+18,doneY,contentW,row).build();doneButton.setAlpha(0);addRenderableWidget(doneButton);
  }
  private Button header(Button.OnPress action){Button b=Button.builder(Component.empty(),action).bounds(x+18,y+45,contentW,row+7).build();b.setAlpha(0);return b;}
@@ -54,12 +54,12 @@ public final class CoveredBlocksScreen extends Screen {
   drawHeader(g,"MODS",bx,myy-sy,bw,headH,modsAnim,mx,my);
   for(int i=0;i<4;i++)drawSetting(g,bx,yy[i]-sy,bw,row,i,blockAnim,mx,my);
   drawSetting(g,bx,yy[4]-sy,bw,row,4,particleAnim,mx,my);
-  String[] names={"Chunk Optimization: "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Configuration Support","Memory & Startup Optimization"};
+  String[] names={"Lithium AI Optimizations: "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Configuration Support","Memory & Startup Optimization"};
   if(modsAnim>.01f)for(int i=0;i<names.length;i++){int itemY=myy-sy+headH+gap+(int)(i*(row+gap)*modsAnim);rounded(g,bx,itemY,bw,row,alpha(0xFF303030,modsAnim));g.centeredText(font,Component.literal(names[i]),bx+bw/2,itemY+(row-8)/2,alpha(0xFFFFFFFF,modsAnim));}
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.centeredText(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);
   g.centeredText(font,Component.literal("DESCRIPTION"),descX+descW/2,y+34,0xFFFF6666);
-  String[] desc={"Caches block states while compiling chunk sections.","Checks all six neighboring faces before skipping a block.","Controls whether fully covered block entities are culled.","Controls mob occlusion while keeping mobs visible in spectator mode.","Skips rendering supported distant particles while their simulation continues.","Enables or disables Lithium’s chunk-related optimization setting. Changes are saved to config/lithium.properties and require a Minecraft restart; other Lithium optimizations remain enabled.","Provides configuration-screen support for mods that use this library. It is not a gameplay optimization or a performance toggle.","Applies additional memory, loading, and general performance optimizations through a separate bundled mod. Its settings are managed by that mod."};
+  String[] desc={"Caches block states while compiling chunk sections.","Checks all six neighboring faces before skipping a block.","Controls whether fully covered block entities are culled.","Controls mob occlusion while keeping mobs visible in spectator mode.","Skips rendering supported distant particles while their simulation continues.","Keeps Lithium’s AI optimizations enabled. The setting is saved to config/lithium.properties; restart Minecraft for the change to take effect.","Provides configuration-screen support for mods that use this library. It is not a gameplay optimization or a performance toggle.","Applies additional memory, loading, and general performance optimizations through a separate bundled mod. Its settings are managed by that mod."};
   String d=selected<desc.length?desc[selected]:"Choose a setting to see its description.";int ty=y+66;
   for(net.minecraft.util.FormattedCharSequence line:font.split(Component.literal(d),descW-24)){g.centeredText(font,line,descX+descW/2,ty,0xFFEAEAEA);ty+=font.lineHeight+4;}
  }

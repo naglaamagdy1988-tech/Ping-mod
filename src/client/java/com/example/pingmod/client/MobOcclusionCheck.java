@@ -14,16 +14,11 @@ import net.minecraft.world.phys.Vec3;
 
 public final class MobOcclusionCheck {
     private static final double[] EDGE_SAMPLE_POINTS = {0.15, 0.85};
-    private static final long MAX_RESULT_AGE_TICKS = 8;
-    private static final long CACHE_PRUNE_INTERVAL_TICKS = 20;
-    private static final long CACHE_ENTRY_MAX_IDLE_TICKS = 100;
     // Bound retained entity references in worlds with heavy entity churn.
     private static final int MAX_CACHE_ENTRIES = 2048;
     private static final double MOVEMENT_REFRESH_DISTANCE_SQUARED = 0.0625;
     private static final Map<Entity, CachedResult> OCCLUSION_CACHE = new IdentityHashMap<>();
     private static Level cachedLevel;
-    private static long cachedGameTime = Long.MIN_VALUE;
-    private static long lastPruneGameTime = Long.MIN_VALUE;
 
     private MobOcclusionCheck() {
     }
@@ -31,8 +26,6 @@ public final class MobOcclusionCheck {
     public static void clearCache() {
         OCCLUSION_CACHE.clear();
         cachedLevel = null;
-        cachedGameTime = Long.MIN_VALUE;
-        lastPruneGameTime = Long.MIN_VALUE;
     }
 
     public static boolean isFullyOccluded(Entity entity, double cameraX, double cameraY, double cameraZ) {
@@ -46,24 +39,14 @@ public final class MobOcclusionCheck {
         }
 
         Level level = client.level;
-        long gameTime = level.getGameTime();
-        if (cachedLevel != level || (cachedGameTime != Long.MIN_VALUE && gameTime < cachedGameTime)) {
+        if (cachedLevel != level) {
             OCCLUSION_CACHE.clear();
             cachedLevel = level;
-            lastPruneGameTime = Long.MIN_VALUE;
-        }
-        cachedGameTime = gameTime;
-
-        if (lastPruneGameTime == Long.MIN_VALUE || gameTime - lastPruneGameTime >= CACHE_PRUNE_INTERVAL_TICKS) {
-            OCCLUSION_CACHE.entrySet().removeIf(entry ->
-                gameTime - entry.getValue().lastAccessGameTime > CACHE_ENTRY_MAX_IDLE_TICKS);
-            lastPruneGameTime = gameTime;
         }
 
         AABB bounds = mob.getBoundingBox();
         CachedResult cached = OCCLUSION_CACHE.get(entity);
-        if (cached != null && !cached.needsRefresh(bounds, cameraX, cameraY, cameraZ, gameTime)) {
-            cached.lastAccessGameTime = gameTime;
+        if (cached != null && !cached.needsRefresh(bounds, cameraX, cameraY, cameraZ)) {
             return cached.fullyOccluded;
         }
 
@@ -75,7 +58,7 @@ public final class MobOcclusionCheck {
             cached = new CachedResult();
             OCCLUSION_CACHE.put(entity, cached);
         }
-        cached.update(bounds, cameraX, cameraY, cameraZ, gameTime, fullyOccluded);
+        cached.update(bounds, cameraX, cameraY, cameraZ, fullyOccluded);
         return fullyOccluded;
     }
 
@@ -167,15 +150,9 @@ public final class MobOcclusionCheck {
         private double cameraX;
         private double cameraY;
         private double cameraZ;
-        private long checkedGameTime;
-        private long lastAccessGameTime;
         private boolean fullyOccluded;
 
-        private boolean needsRefresh(AABB bounds, double cameraX, double cameraY, double cameraZ, long gameTime) {
-            if (gameTime - checkedGameTime >= MAX_RESULT_AGE_TICKS) {
-                return true;
-            }
-
+        private boolean needsRefresh(AABB bounds, double cameraX, double cameraY, double cameraZ) {
             double currentCenterX = (bounds.minX + bounds.maxX) * 0.5;
             double currentCenterY = (bounds.minY + bounds.maxY) * 0.5;
             double currentCenterZ = (bounds.minZ + bounds.maxZ) * 0.5;
@@ -200,7 +177,7 @@ public final class MobOcclusionCheck {
         }
 
         private void update(AABB bounds, double cameraX, double cameraY, double cameraZ,
-                            long gameTime, boolean fullyOccluded) {
+                            boolean fullyOccluded) {
             centerX = (bounds.minX + bounds.maxX) * 0.5;
             centerY = (bounds.minY + bounds.maxY) * 0.5;
             centerZ = (bounds.minZ + bounds.maxZ) * 0.5;
@@ -210,8 +187,6 @@ public final class MobOcclusionCheck {
             this.cameraX = cameraX;
             this.cameraY = cameraY;
             this.cameraZ = cameraZ;
-            checkedGameTime = gameTime;
-            lastAccessGameTime = gameTime;
             this.fullyOccluded = fullyOccluded;
         }
     }

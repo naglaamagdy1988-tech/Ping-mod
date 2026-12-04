@@ -14,6 +14,8 @@ public final class BlockEntityOcclusionCheck {
         ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
     private static final ThreadLocal<OcclusionCache> OCCLUSION_CACHE =
         ThreadLocal.withInitial(OcclusionCache::new);
+    private static volatile Level currentLevel;
+    private static volatile long currentGameTime;
 
     private BlockEntityOcclusionCheck() {
     }
@@ -22,6 +24,14 @@ public final class BlockEntityOcclusionCheck {
     public static void clearCache() {
         OCCLUSION_CACHE.remove();
         NEIGHBOR_POS.remove();
+        currentGameTime = 0L;
+        currentLevel = null;
+    }
+
+    /** Publishes the world tick once instead of querying it for every block entity. */
+    public static void updateContext(Level level) {
+        currentGameTime = level == null ? 0L : level.getGameTime();
+        currentLevel = level;
     }
 
     public static boolean isFullyOccluded(BlockEntity blockEntity) {
@@ -32,17 +42,18 @@ public final class BlockEntityOcclusionCheck {
         }
 
         OcclusionCache cache = OCCLUSION_CACHE.get();
-        cache.beginTick(level, level.getGameTime());
+        long gameTime = currentLevel == level ? currentGameTime : level.getGameTime();
+        cache.beginTick(level, gameTime);
         Boolean cached = cache.results.get(blockEntity);
         if (cached != null) {
             return cached;
         }
 
         boolean fullyOccluded = checkFullyOccluded(level, pos);
-        if (cache.results.size() >= MAX_CACHE_ENTRIES_PER_TICK) {
-            cache.results.clear();
+        // Keep the existing cache entries when full; clearing causes dense scenes to thrash.
+        if (cache.results.size() < MAX_CACHE_ENTRIES_PER_TICK) {
+            cache.results.put(blockEntity, fullyOccluded);
         }
-        cache.results.put(blockEntity, fullyOccluded);
         return fullyOccluded;
     }
 

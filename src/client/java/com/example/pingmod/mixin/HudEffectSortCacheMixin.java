@@ -2,7 +2,6 @@ package com.example.pingmod.mixin;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Ordering;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.spongepowered.asm.mixin.Mixin;

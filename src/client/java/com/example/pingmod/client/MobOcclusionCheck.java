@@ -51,6 +51,13 @@ public final class MobOcclusionCheck {
             return cached.fullyOccluded;
         }
 
+        // Spread expensive visibility refreshes across ticks instead of raycasting
+        // every mob on the same frame when their eight-tick caches expire together.
+        int refreshSlot = (int) Math.floorMod(gameTime, MAX_RESULT_AGE_TICKS);
+        if (Math.floorMod(entity.getId(), (int) MAX_RESULT_AGE_TICKS) != refreshSlot) {
+            return cached != null && cached.fullyOccluded;
+        }
+
         boolean fullyOccluded = checkFullyOccluded(mob, level, new Vec3(cameraX, cameraY, cameraZ));
         if (cached == null) {
             if (OCCLUSION_CACHE.size() >= MAX_CACHE_ENTRIES) {

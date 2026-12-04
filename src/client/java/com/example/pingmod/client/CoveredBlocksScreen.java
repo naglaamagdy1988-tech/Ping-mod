@@ -54,7 +54,7 @@ public final class CoveredBlocksScreen extends Screen {
   drawHeader(g,"MODS",bx,myy-sy,bw,headH,modsAnim,mx,my);
   for(int i=0;i<4;i++)drawSetting(g,bx,yy[i]-sy,bw,row,i,blockAnim,mx,my);
   drawSetting(g,bx,yy[4]-sy,bw,row,4,particleAnim,mx,my);
-  String[] names={"Lithium AI Optimizations: "+(LithiumToggle.isEnabled()?"ON":"OFF"),"Configuration Support","Memory & Startup Optimization"};
+  String[] names={"Entity Optimizations","Configuration Support","Memory & Startup Optimization"};
   if(modsAnim>.01f)for(int i=0;i<names.length;i++){int itemY=myy-sy+headH+gap+(int)(i*(row+gap)*modsAnim);rounded(g,bx,itemY,bw,row,alpha(0xFF303030,modsAnim));g.centeredText(font,Component.literal(names[i]),bx+bw/2,itemY+(row-8)/2,alpha(0xFFFFFFFF,modsAnim));}
   g.disableScissor(); drawScrollbar(g,sy);
   rounded(g,bx,doneY,bw,row,0xFF303030);g.centeredText(font,Component.translatable("gui.done"),bx+bw/2,doneY+(row-8)/2,0xFFFFFFFF);

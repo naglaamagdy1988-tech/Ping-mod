@@ -36,7 +36,9 @@ public final class MobOcclusionCheck {
     public static void updateContext(Minecraft client) {
         Level level = client.level;
         if (client.player == null || level == null) {
-            clearCache();
+            if (playerAvailable || cachedLevel != null) {
+                clearCache();
+            }
             return;
         }
         if (cachedLevel != level) {

@@ -45,6 +45,8 @@ dependencies {
     include "maven.modrinth:9s6osm5g:xuX40TN5"
     modImplementation "maven.modrinth:gvQqBUqZ:Ow7wA0kG"
     include "maven.modrinth:gvQqBUqZ:Ow7wA0kG"
+    modImplementation "maven.modrinth:5ZwdcRci:4EwhsTu7"
+    include "maven.modrinth:5ZwdcRci:4EwhsTu7"
     modImplementation "net.caffeinemc:sodium-fabric-api:0.8.0+mc1.21.11"
 }
 

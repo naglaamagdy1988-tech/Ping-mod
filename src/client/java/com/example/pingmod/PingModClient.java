@@ -34,6 +34,7 @@ public class PingModClient implements ClientModInitializer {
             boolean spectator = hasPlayer && clientInstance.player.isSpectator();
             VisibilityConfig.updateRenderContext(hasPlayer, spectator);
             MobOcclusionCheck.updateContext(clientInstance);
+            BlockEntityOcclusionCheck.updateContext(clientInstance.level);
             ParticleCullingConfig.updatePlayerPosition(clientInstance);
             if (!hasPlayer) {
                 BlockEntityOcclusionCheck.clearCache();

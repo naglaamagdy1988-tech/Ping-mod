@@ -10,7 +10,8 @@
     "ParticleCullingMixin",
     "accessor.OptionsSubScreenAccessor",
     "VideoSettingsScreenMixin",
-    "DebugOverlayWidthCacheMixin"
+    "DebugOverlayWidthCacheMixin",
+    "HudEffectSortCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1

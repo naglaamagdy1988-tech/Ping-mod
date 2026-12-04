@@ -36,7 +36,6 @@ public class PingModClient implements ClientModInitializer {
             MobOcclusionCheck.updateContext(clientInstance);
             ParticleCullingConfig.updatePlayerPosition(clientInstance);
             if (!hasPlayer) {
-                MobOcclusionCheck.clearCache();
                 BlockEntityOcclusionCheck.clearCache();
             }
         });

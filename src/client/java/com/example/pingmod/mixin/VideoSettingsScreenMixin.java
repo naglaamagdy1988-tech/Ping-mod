@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
-import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,20 +14,38 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(VideoSettingsScreen.class)
 abstract class VideoSettingsScreenMixin {
     @Inject(method = "addOptions", at = @At("TAIL"))
-    private void pingmod$addCoveredBlocksOption(CallbackInfo ci) {
+    private void pingmod$addPerformanceOptions(CallbackInfo ci) {
         OptionsList list = ((OptionsSubScreenAccessor) (Object) this).pingmod$getList();
         if (list == null) {
             return;
         }
 
-        OptionInstance<Boolean> option = OptionInstance.createBoolean(
-            "options.pingmod.hideCoveredBlocks",
-            VisibilityConfig.isEnabled(),
+        OptionInstance<Boolean> sixFaceOption = OptionInstance.createBoolean(
+            "options.pingmod.sixFaceBlockCheck",
+            VisibilityConfig.isSixFaceBlockCheckEnabled(),
             enabled -> {
-                VisibilityConfig.setEnabled(enabled);
+                VisibilityConfig.setSixFaceBlockCheckEnabled(enabled);
                 Minecraft.getInstance().options.save();
             }
         );
-        list.addSmall(option);
+        OptionInstance<Boolean> blockEntityOption = OptionInstance.createBoolean(
+            "options.pingmod.blockEntityCulling",
+            VisibilityConfig.isBlockEntityCullingEnabled(),
+            enabled -> {
+                VisibilityConfig.setBlockEntityCullingEnabled(enabled);
+                Minecraft.getInstance().options.save();
+            }
+        );
+        OptionInstance<Boolean> mobOption = OptionInstance.createBoolean(
+            "options.pingmod.mobOcclusion",
+            VisibilityConfig.isMobOcclusionEnabled(),
+            enabled -> {
+                VisibilityConfig.setMobOcclusionEnabled(enabled);
+                Minecraft.getInstance().options.save();
+            }
+        );
+
+        list.addSmall(sixFaceOption, blockEntityOption);
+        list.addSmall(mobOption);
     }
 }

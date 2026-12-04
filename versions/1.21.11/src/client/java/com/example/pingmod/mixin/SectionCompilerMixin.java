@@ -30,7 +30,8 @@ abstract class SectionCompilerMixin {
         SectionBufferBuilderPack builders,
         CallbackInfoReturnable<SectionCompiler.Results> cir
     ) {
-        VisibilityConfig.beginCompile(region, sectionPos, VisibilityConfig.isSectionRenderCacheEnabled());
+        VisibilityConfig.beginCompile(region, sectionPos,
+            VisibilityConfig.isSectionRenderCacheEnabled(), VisibilityConfig.isSixFaceBlockCheckEnabled());
     }
 
     @Inject(method = "compile", at = @At("RETURN"))
@@ -54,7 +55,7 @@ abstract class SectionCompilerMixin {
     )
     private RenderShape pingmod$avoidCoveredModelCollection(BlockState state) {
         RenderShape renderShape = state.getRenderShape();
-        if (renderShape != RenderShape.MODEL || !VisibilityConfig.isSixFaceBlockCheckEnabled()) {
+        if (renderShape != RenderShape.MODEL) {
             return renderShape;
         }
 
@@ -78,9 +79,7 @@ abstract class SectionCompilerMixin {
         )
     )
     private BlockState pingmod$reusePrefetchedBlockState(RenderSectionRegion region, BlockPos pos) {
-        if (!VisibilityConfig.isSectionRenderCacheEnabled()) {
-            return region.getBlockState(pos);
-        }
+        // The per-compile cache handles the disabled/no-cache fallback.
         return VisibilityConfig.getCompileBlockState(region, pos);
     }
 

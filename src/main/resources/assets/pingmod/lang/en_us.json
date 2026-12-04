@@ -28,5 +28,8 @@
   "options.pingmod.mobOcclusion": "Mob Occlusion",
   "options.pingmod.mobOcclusion.tooltip": "Skip rendering mobs hidden behind solid blocks.",
   "options.pingmod.mobOcclusion.on": "Mob Occlusion: ON",
-  "options.pingmod.mobOcclusion.off": "Mob Occlusion: OFF",\n  "options.pingmod.inventoryStaticLayerCache": "Inventory Static Layer Cache",\n  "options.pingmod.inventoryStaticLayerCache.on": "Inventory Static Layer Cache: ON",\n  "options.pingmod.inventoryStaticLayerCache.off": "Inventory Static Layer Cache: OFF"
+  "options.pingmod.mobOcclusion.off": "Mob Occlusion: OFF",
+  "options.pingmod.inventoryStaticLayerCache": "Inventory Static Layer Cache",
+  "options.pingmod.inventoryStaticLayerCache.on": "Inventory Static Layer Cache: ON",
+  "options.pingmod.inventoryStaticLayerCache.off": "Inventory Static Layer Cache: OFF"
 }

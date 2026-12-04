@@ -113,9 +113,10 @@ public final class VisibilityConfig {
 
     private static void updateRenderFlag() { }
 
-    public static void beginCompile(RenderSectionRegion region, SectionPos sectionPos, boolean active) {
+    public static void beginCompile(RenderSectionRegion region, SectionPos sectionPos,
+                                    boolean sectionCacheEnabled, boolean sixFaceEnabled) {
         CompileCache cache = COMPILE_CACHE.get();
-        if (!active) {
+        if (!sectionCacheEnabled && !sixFaceEnabled) {
             if (cache != null) {
                 cache.end();
             }
@@ -125,7 +126,7 @@ public final class VisibilityConfig {
             cache = new CompileCache();
             COMPILE_CACHE.set(cache);
         }
-        cache.begin(region, sectionPos, true);
+        cache.begin(region, sectionPos, sectionCacheEnabled, sixFaceEnabled);
     }
 
     public static void endCompile() {
@@ -140,12 +141,12 @@ public final class VisibilityConfig {
         if (cache == null) {
             return region.getBlockState(pos);
         }
-        if (cache.active) {
+        if (cache.active && cache.sixFaceEnabled) {
             cache.currentPos.set(pos.getX(), pos.getY(), pos.getZ());
             cache.hasCurrentPos = true;
             cache.visibilityCheckDone = false;
         }
-        if (cache.active && cache.region == region) {
+        if (cache.active && cache.stateCacheEnabled && cache.region == region) {
             int index = cache.indexOrMinusOne(pos);
             if (index >= 0) {
                 if (cache.generations[index] == cache.generation) {
@@ -163,7 +164,7 @@ public final class VisibilityConfig {
 
     public static boolean isCurrentBlockCovered() {
         CompileCache cache = COMPILE_CACHE.get();
-        return cache != null && cache.active && cache.hasCurrentPos
+        return cache != null && cache.active && cache.sixFaceEnabled && cache.hasCurrentPos
             && cache.region != null && isFullyOccluded(cache.region, cache.currentPos);
     }
 
@@ -214,7 +215,7 @@ public final class VisibilityConfig {
     }
 
     private static boolean isNeighborSolidRender(BlockAndTintGetter level, BlockPos pos, CompileCache cache) {
-        if (cache != null && cache.active && cache.region == level) {
+        if (cache != null && cache.active && cache.stateCacheEnabled && cache.region == level) {
             int index = cache.indexOrMinusOne(pos);
             if (index >= 0) {
                 if (cache.solidGenerations[index] == cache.generation) {
@@ -297,17 +298,22 @@ public final class VisibilityConfig {
         private int minZ;
         private int generation;
         private boolean active;
+        private boolean stateCacheEnabled;
+        private boolean sixFaceEnabled;
         private final BlockPos.MutableBlockPos currentPos = new BlockPos.MutableBlockPos();
         private boolean hasCurrentPos;
         private boolean visibilityCheckDone;
         private boolean currentBlockFullyOccluded;
 
-        private void begin(RenderSectionRegion region, SectionPos sectionPos, boolean active) {
+        private void begin(RenderSectionRegion region, SectionPos sectionPos,
+                           boolean stateCacheEnabled, boolean sixFaceEnabled) {
             this.region = region;
-            this.active = active;
+            this.active = stateCacheEnabled || sixFaceEnabled;
+            this.stateCacheEnabled = stateCacheEnabled;
+            this.sixFaceEnabled = sixFaceEnabled;
             this.hasCurrentPos = false;
             this.visibilityCheckDone = false;
-            if (!active) {
+            if (!stateCacheEnabled) {
                 return;
             }
 
@@ -324,6 +330,8 @@ public final class VisibilityConfig {
 
         private void end() {
             active = false;
+            stateCacheEnabled = false;
+            sixFaceEnabled = false;
             region = null;
             hasCurrentPos = false;
             visibilityCheckDone = false;

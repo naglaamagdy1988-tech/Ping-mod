@@ -5,6 +5,7 @@ import com.example.pingmod.client.AdaptiveMemoryManager;
 import com.example.pingmod.client.BlockEntityOcclusionCheck;
 import com.example.pingmod.client.CoveredBlocksScreen;
 import com.example.pingmod.client.MobOcclusionCheck;
+import com.example.pingmod.client.LithiumToggle;
 import com.example.pingmod.client.ParticleCullingConfig;
 import com.example.pingmod.client.VisibilityConfig;
 import net.fabricmc.api.ClientModInitializer;
@@ -22,6 +23,7 @@ public class PingModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Minecraft client = Minecraft.getInstance();
+        LithiumToggle.enable();
         VisibilityConfig.load(client);
         ParticleCullingConfig.load(client);
         AdaptiveMemoryConfig.load(client);

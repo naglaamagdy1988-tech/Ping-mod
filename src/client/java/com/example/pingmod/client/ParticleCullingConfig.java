@@ -67,8 +67,11 @@ public final class ParticleCullingConfig {
     }
 
     public static boolean shouldCull(SingleQuadParticle particle) {
+        if (!enabled) {
+            return false;
+        }
         PlayerPosition position = playerPosition;
-        if (!enabled || position == null) {
+        if (position == null) {
             return false;
         }
 

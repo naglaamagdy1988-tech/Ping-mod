@@ -73,11 +73,14 @@ public final class MobOcclusionCheck {
             return cached != null && cached.fullyOccluded;
         }
 
+        // When full, preserve existing hot entries and fail open for new entities.
+        // Clearing the map here caused a burst of fresh raycasts across the next frames.
+        if (cached == null && OCCLUSION_CACHE.size() >= MAX_CACHE_ENTRIES) {
+            return false;
+        }
+
         boolean fullyOccluded = checkFullyOccluded(mob, level, new Vec3(cameraX, cameraY, cameraZ));
         if (cached == null) {
-            if (OCCLUSION_CACHE.size() >= MAX_CACHE_ENTRIES) {
-                OCCLUSION_CACHE.clear();
-            }
             cached = new CachedResult();
             OCCLUSION_CACHE.put(entity, cached);
         }

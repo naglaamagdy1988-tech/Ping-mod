@@ -85,8 +85,14 @@ public final class MobOcclusionCheck {
             return cached.fullyOccluded;
         }
 
-        // Movement/camera changes refresh immediately; age-only refreshes are staggered.
+        // If a hidden mob or the camera moves, fail open until its staggered
+        // refresh slot. This prevents stale positive occlusion from making it pop out.
         int refreshSlot = (int) gameTime & REFRESH_SLOT_MASK;
+        if (movementChanged && cached != null && cached.fullyOccluded
+            && (entity.getId() & REFRESH_SLOT_MASK) != refreshSlot) {
+            cached.lastAccessGameTime = gameTime;
+            return false;
+        }
         if (!movementChanged && (entity.getId() & REFRESH_SLOT_MASK) != refreshSlot) {
             if (cached != null) {
                 cached.lastAccessGameTime = gameTime;

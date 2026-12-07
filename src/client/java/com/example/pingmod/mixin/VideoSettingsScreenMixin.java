@@ -1,6 +1,7 @@
 package com.example.pingmod.mixin;
 
 import com.example.pingmod.client.VisibilityConfig;
+import com.example.pingmod.client.ParticleCullingConfig;
 import com.example.pingmod.mixin.accessor.OptionsSubScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
@@ -20,6 +21,16 @@ abstract class VideoSettingsScreenMixin {
             return;
         }
 
+        OptionInstance<Boolean> sectionCacheOption = OptionInstance.createBoolean(
+            "options.pingmod.sectionRenderCache",
+            VisibilityConfig.isSectionRenderCacheEnabled(),
+            VisibilityConfig::setSectionRenderCacheEnabled
+        );
+        OptionInstance<Boolean> particleOption = OptionInstance.createBoolean(
+            "options.pingmod.particleCulling",
+            ParticleCullingConfig.isEnabled(),
+            ParticleCullingConfig::setEnabled
+        );
         OptionInstance<Boolean> sixFaceOption = OptionInstance.createBoolean(
             "options.pingmod.sixFaceBlockCheck",
             VisibilityConfig.isSixFaceBlockCheckEnabled(),
@@ -45,7 +56,8 @@ abstract class VideoSettingsScreenMixin {
             }
         );
 
-        list.addSmall(sixFaceOption, blockEntityOption);
-        list.addSmall(mobOption);
+        list.addSmall(sectionCacheOption, sixFaceOption);
+        list.addSmall(blockEntityOption, mobOption);
+        list.addSmall(particleOption);
     }
 }

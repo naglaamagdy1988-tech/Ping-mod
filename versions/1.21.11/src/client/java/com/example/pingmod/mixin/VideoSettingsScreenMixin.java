@@ -1,6 +1,7 @@
 package com.example.pingmod.mixin;
 
 import com.example.pingmod.client.VisibilityConfig;
+import com.example.pingmod.client.ParticleCullingConfig;
 import com.example.pingmod.mixin.accessor.OptionsSubScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
@@ -20,14 +21,33 @@ abstract class VideoSettingsScreenMixin {
             return;
         }
 
-        OptionInstance<Boolean> option = OptionInstance.createBoolean(
-            "options.pingmod.hideCoveredBlocks",
-            VisibilityConfig.isEnabled(),
-            enabled -> {
-                VisibilityConfig.setEnabled(enabled);
-                Minecraft.getInstance().options.save();
-            }
+        OptionInstance<Boolean> sectionCacheOption = OptionInstance.createBoolean(
+            "options.pingmod.sectionRenderCache",
+            VisibilityConfig.isSectionRenderCacheEnabled(),
+            VisibilityConfig::setSectionRenderCacheEnabled
         );
-        list.addSmall(option);
+        OptionInstance<Boolean> sixFaceOption = OptionInstance.createBoolean(
+            "options.pingmod.sixFaceBlockCheck",
+            VisibilityConfig.isSixFaceBlockCheckEnabled(),
+            VisibilityConfig::setSixFaceBlockCheckEnabled
+        );
+        OptionInstance<Boolean> blockEntityOption = OptionInstance.createBoolean(
+            "options.pingmod.blockEntityCulling",
+            VisibilityConfig.isBlockEntityCullingEnabled(),
+            VisibilityConfig::setBlockEntityCullingEnabled
+        );
+        OptionInstance<Boolean> mobOption = OptionInstance.createBoolean(
+            "options.pingmod.mobOcclusion",
+            VisibilityConfig.isMobOcclusionEnabled(),
+            VisibilityConfig::setMobOcclusionEnabled
+        );
+        OptionInstance<Boolean> particleOption = OptionInstance.createBoolean(
+            "options.pingmod.particleCulling",
+            ParticleCullingConfig.isEnabled(),
+            ParticleCullingConfig::setEnabled
+        );
+        list.addSmall(sectionCacheOption, sixFaceOption);
+        list.addSmall(blockEntityOption, mobOption);
+        list.addSmall(particleOption);
     }
 }

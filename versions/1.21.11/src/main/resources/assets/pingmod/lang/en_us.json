@@ -25,5 +25,9 @@
   "options.pingmod.blockEntityCulling.off": "Block Entity Culling: OFF",
   "options.pingmod.mobOcclusion": "Mob Occlusion",
   "options.pingmod.mobOcclusion.on": "Mob Occlusion: ON",
-  "options.pingmod.mobOcclusion.off": "Mob Occlusion: OFF"
+  "options.pingmod.mobOcclusion.off": "Mob Occlusion: OFF",
+  "options.pingmod.sectionRenderCache.tooltip": "Cache section block-state lookups during chunk compilation.",
+  "options.pingmod.sixFaceBlockCheck.tooltip": "Skip block rendering only when all six neighboring faces are solid.",
+  "options.pingmod.blockEntityCulling.tooltip": "Skip block entities fully enclosed by solid neighboring blocks.",
+  "options.pingmod.mobOcclusion.tooltip": "Skip mobs only when fully hidden behind solid blocks. Moving mobs and camera movement are handled conservatively."
 }

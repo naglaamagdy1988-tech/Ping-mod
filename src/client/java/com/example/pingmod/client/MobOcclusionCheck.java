@@ -80,7 +80,8 @@ public final class MobOcclusionCheck {
         // every mob on the same frame when their eight-tick caches expire together.
         int refreshSlot = (int) gameTime & REFRESH_SLOT_MASK;
         if ((entity.getId() & REFRESH_SLOT_MASK) != refreshSlot) {
-            return cached != null && cached.fullyOccluded;
+            return cached != null && cached.fullyOccluded
+                && !cached.needsMovementRefresh(mob.getBoundingBox(), cameraX, cameraY, cameraZ);
         }
 
         // When full, preserve existing hot entries and fail open for new entities.

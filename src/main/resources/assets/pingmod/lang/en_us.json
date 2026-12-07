@@ -18,18 +18,19 @@
   "options.pingmod.sectionRenderCache.on": "Section Render Cache: ON",
   "options.pingmod.sectionRenderCache.off": "Section Render Cache: OFF",
   "options.pingmod.sixFaceBlockCheck": "Six-Face Block Check",
-  "options.pingmod.sixFaceBlockCheck.tooltip": "Skip rendering blocks only when all six neighboring faces are solid.",
+  "options.pingmod.sixFaceBlockCheck.tooltip": "Skip block rendering only when all six neighboring faces are solid.",
   "options.pingmod.sixFaceBlockCheck.on": "Six-Face Block Check: ON",
   "options.pingmod.sixFaceBlockCheck.off": "Six-Face Block Check: OFF",
   "options.pingmod.blockEntityCulling": "Block Entity Culling",
-  "options.pingmod.blockEntityCulling.tooltip": "Skip rendering block entities fully enclosed by solid neighboring blocks.",
+  "options.pingmod.blockEntityCulling.tooltip": "Skip block entities fully enclosed by solid neighboring blocks.",
   "options.pingmod.blockEntityCulling.on": "Block Entity Culling: ON",
   "options.pingmod.blockEntityCulling.off": "Block Entity Culling: OFF",
   "options.pingmod.mobOcclusion": "Mob Occlusion",
-  "options.pingmod.mobOcclusion.tooltip": "Skip rendering mobs hidden behind solid blocks.",
+  "options.pingmod.mobOcclusion.tooltip": "Skip mobs only when fully hidden behind solid blocks. Moving mobs and camera movement are handled conservatively.",
   "options.pingmod.mobOcclusion.on": "Mob Occlusion: ON",
   "options.pingmod.mobOcclusion.off": "Mob Occlusion: OFF",
   "options.pingmod.inventoryStaticLayerCache": "Inventory Static Layer Cache",
   "options.pingmod.inventoryStaticLayerCache.on": "Inventory Static Layer Cache: ON",
-  "options.pingmod.inventoryStaticLayerCache.off": "Inventory Static Layer Cache: OFF"
+  "options.pingmod.inventoryStaticLayerCache.off": "Inventory Static Layer Cache: OFF",
+  "options.pingmod.sectionRenderCache.tooltip": "Cache section block-state lookups during chunk compilation."
 }
